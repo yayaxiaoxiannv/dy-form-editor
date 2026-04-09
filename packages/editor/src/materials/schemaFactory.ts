@@ -210,3 +210,85 @@ export const checkboxSchema = {
     'x-component': 'Switch',
   },
 };
+
+// ==================== Table 层 ====================
+// 对应接口：TTableColumn - 表格列配置对象结构
+const tableColumnSchema = {
+  type: 'object',
+  properties: {
+    // 列基础配置
+    title: {
+      title: '列名',
+      type: 'string',
+      'x-decorator': 'FormItem',
+      'x-component': 'Input',
+    },
+    name: {
+      title: '字段名',
+      type: 'string',
+      'x-decorator': 'FormItem',
+      'x-component': 'Input',
+    },
+    width: {
+      title: '列宽',
+      type: 'number',
+      'x-decorator': 'FormItem',
+      'x-component': 'NumberPicker',
+    },
+    // 控件类型联动机制
+    type: {
+      title: '控件类型',
+      type: 'string',
+      enum: [
+        { label: '文本输入 (Input)', value: 'text' },
+        { label: '下拉选择 (Select)', value: 'select' },
+        { label: '日期选择 (Date)', value: 'date' },
+      ],
+      default: 'text',
+      'x-decorator': 'FormItem',
+      'x-component': 'Select',
+    },
+    // 下拉选项数据（仅当 type 为 select 时展示）
+    datasource: {
+      title: '选项数据',
+      type: 'array',
+      'x-decorator': 'FormItem',
+      'x-component': 'DataSourceSetter',
+      'x-reactions': {
+        dependencies: ['.type'],
+        fulfill: {
+          state: {
+            visible: '{{$deps[0] === "select"}}',
+          },
+        },
+      },
+    },
+  },
+};
+
+// 对应接口：TTable - 表格组件配置
+export const tableSchema = {
+  ...formElementSchema,
+  bordered: {
+    title: '显示边框',
+    type: 'boolean',
+    default: true,
+    'x-decorator': 'FormItem',
+    'x-component': 'Switch',
+  },
+  canInsert: {
+    title: '允许新增行',
+    type: 'boolean',
+    default: true,
+    'x-decorator': 'FormItem',
+    'x-component': 'Switch',
+  },
+  // 核心：将 columns 映射为右侧面板的可编辑数组
+  columns: {
+    title: '列配置',
+    type: 'array',
+    'x-decorator': 'FormItem',
+    'x-component': 'ArrayItems',
+    items: tableColumnSchema,
+  },
+};

@@ -1,4 +1,4 @@
-/* CustomInput 包装器样式 - 在 FormBlock 网格中 */
+/* BusinessInput 包装器样式 - 在 FormBlock 网格中 */
 .form-block-grid > .custom-input-wrapper {
   /* 默认 span 24（全宽） */
   grid-column: span 24;

@@ -40,7 +40,9 @@ import {
 
 // 导入自定义组件
 import { FormBlock } from '../materials/FormBlock';
-import { CustomInput } from '../materials/CustomInput';
+import { BusinessInput } from '../materials/BusinessInput';
+import { BusinessSelect } from '../materials/BusinessSelect';
+import { BusinessRadio } from '../materials/BusinessRadio';
 
 // Antd v4 全局样式
 import 'antd/dist/antd.css';
@@ -89,7 +91,7 @@ export default function FormBuilder() {
             />
             <ResourceWidget
               title="标准字段"
-              sources={[CustomInput.Resource!]}
+              sources={[BusinessInput.Resource!, BusinessSelect.Resource!, BusinessRadio.Resource!]}
             />
           </CompositePanel.Item>
           {/* 组件 Tab - 物料区 */}
@@ -165,7 +167,9 @@ export default function FormBuilder() {
                   Card,
                   Space,
                   FormBlock,
-                  CustomInput,
+                  BusinessInput,
+                  BusinessSelect,
+                  BusinessRadio,
                 }}
               />
             </Viewport>

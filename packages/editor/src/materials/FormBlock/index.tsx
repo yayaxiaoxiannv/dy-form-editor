@@ -17,7 +17,7 @@ export interface IFormBlockProps {
  */
 export const FormBlock: DnFC<IFormBlockProps> = (props) => {
   // 分离业务属性和引擎注入的属性（engineProps 包含 data-designer-node-id 等）
-  const { id, name, title, children, ...engineProps } = props as any;
+  const { id, name, title, children, ...engineProps } = props;
 
   return (
     <div

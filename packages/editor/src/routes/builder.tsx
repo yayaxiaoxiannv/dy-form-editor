@@ -43,6 +43,9 @@ import { FormBlock } from '../materials/FormBlock';
 import { BusinessInput } from '../materials/BusinessInput';
 import { BusinessSelect } from '../materials/BusinessSelect';
 import { BusinessRadio } from '../materials/BusinessRadio';
+import { BusinessDate } from '../materials/BusinessDate';
+import { BusinessDateRange } from '../materials/BusinessDateRange';
+import { BusinessCheckbox } from '../materials/BusinessCheckbox';
 
 // Antd v4 全局样式
 import 'antd/dist/antd.css';
@@ -91,7 +94,7 @@ export default function FormBuilder() {
             />
             <ResourceWidget
               title="标准字段"
-              sources={[BusinessInput.Resource!, BusinessSelect.Resource!, BusinessRadio.Resource!]}
+              sources={[BusinessInput.Resource!, BusinessSelect.Resource!, BusinessRadio.Resource!, BusinessDate.Resource!, BusinessDateRange.Resource!, BusinessCheckbox.Resource!]}
             />
           </CompositePanel.Item>
           {/* 组件 Tab - 物料区 */}
@@ -170,6 +173,9 @@ export default function FormBuilder() {
                   BusinessInput,
                   BusinessSelect,
                   BusinessRadio,
+                  BusinessDate,
+                  BusinessDateRange,
+                  BusinessCheckbox,
                 }}
               />
             </Viewport>

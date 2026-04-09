@@ -1,0 +1,52 @@
+/* FormBlock 容器样式 */
+.form-block-container {
+  border: 1px solid #e8e8e8;
+  background-color: #fff;
+  padding: 20px;
+  margin-bottom: 16px;
+  border-radius: 4px;
+  min-height: 100px; /* 空容器时也有最小高度 */
+}
+
+/* 标题样式 */
+.form-block-title {
+  font-weight: bold;
+  font-size: 16px;
+  margin-bottom: 16px;
+  color: #1890ff;
+}
+
+/* 24 栏网格布局 */
+.form-block-grid {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 16px;
+}
+
+/* 嵌套 FormBlock 样式隔离 */
+.form-block-grid .form-block-container {
+  grid-column: span 24;
+  margin-bottom: 0;
+}
+
+/* 子元素网格项样式 */
+.form-block-grid > * {
+  min-width: 0;
+}
+
+/* 响应式布局：移动端（≤768px）强制调整布局 */
+@media (max-width: 768px) {
+  .form-block-grid {
+    gap: 12px;
+  }
+
+  /* 移动端子元素最大宽度为 50%（span 12）或 100%（span 24） */
+  .form-block-grid > .grid-item-span-8,
+  .form-block-grid > .grid-item-span-12 {
+    grid-column: span 12 !important;
+  }
+
+  .form-block-grid > .grid-item-span-24 {
+    grid-column: span 24 !important;
+  }
+}

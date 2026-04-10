@@ -149,10 +149,7 @@ BusinessCheckbox.Resource = createResource({
         span: 24,
         layout: 'vertical',
         useCheckAll: false,
-        datasource: [
-          { label: '选项一', value: '1' },
-          { label: '选项二', value: '2' },
-        ],
+        datasource: [],
       },
     },
   ],

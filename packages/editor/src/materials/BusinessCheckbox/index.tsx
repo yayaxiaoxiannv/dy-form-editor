@@ -16,8 +16,6 @@ export interface IBusinessCheckboxProps {
   useCheckAll?: boolean;
   value?: string[];
   onChange?: (value: string[]) => void;
-  $datasource?: string;
-  $change?: string;
   classNames?: string;
 }
 
@@ -69,20 +67,6 @@ export const BusinessCheckbox: DnFC<IBusinessCheckboxProps> = (props) => {
 
   const renderContent = () => (
     <div>
-      {/* 仅在配置了 useCheckAll 且存在选项数据时渲染全选按钮 */}
-      {useCheckAll && totalCount > 0 && (
-        <div style={{ marginBottom: 8, paddingBottom: 8, borderBottom: '1px solid #f0f0f0' }}>
-          <Checkbox
-            indeterminate={indeterminate}
-            onChange={onCheckAllChange}
-            checked={isCheckAll}
-            disabled={disabled}
-          >
-            全选
-          </Checkbox>
-        </div>
-      )}
-
       {/* 基础复选框组 */}
       <Checkbox.Group
         value={value}
@@ -99,15 +83,39 @@ export const BusinessCheckbox: DnFC<IBusinessCheckboxProps> = (props) => {
       className={`custom-input-wrapper ${spanClass}${classNames ? ' ' + classNames : ''}`}
     >
       {layout === 'horizontal' ? (
-        // 水平布局：标题和复选框组并排
+        // 水平布局：标题和复选框组并排，全选按钮与标题同行右对齐
         <div style={{ display: 'flex', alignItems: 'flex-start', marginBottom: 8 }}>
-          <span style={{ width: 100, marginRight: 8, paddingTop: useCheckAll ? 4 : 0 }}>{title}</span>
-          <div style={{ flex: 1 }}>{renderContent()}</div>
+          <span style={{ width: 100, marginRight: 8, paddingTop: 4 }}>{title}</span>
+          <div style={{ flex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            {renderContent()}
+            {useCheckAll && totalCount > 0 && (
+              <Checkbox
+                indeterminate={indeterminate}
+                onChange={onCheckAllChange}
+                checked={isCheckAll}
+                disabled={disabled}
+              >
+                全选
+              </Checkbox>
+            )}
+          </div>
         </div>
       ) : (
-        // 垂直布局：标题在复选框组上方
+        // 垂直布局：标题在复选框组上方，全选按钮右对齐
         <div style={{ marginBottom: 8 }}>
-          <div style={{ marginBottom: 4, fontWeight: 500 }}>{title}</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+            <span style={{ fontWeight: 500 }}>{title}</span>
+            {useCheckAll && totalCount > 0 && (
+              <Checkbox
+                indeterminate={indeterminate}
+                onChange={onCheckAllChange}
+                checked={isCheckAll}
+                disabled={disabled}
+              >
+                全选
+              </Checkbox>
+            )}
+          </div>
           {renderContent()}
         </div>
       )}

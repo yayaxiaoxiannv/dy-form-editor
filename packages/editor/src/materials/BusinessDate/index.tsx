@@ -127,7 +127,6 @@ BusinessDate.Resource = createResource({
         layout: 'vertical',
         picker: 'date',
         format: 'YYYY-MM-DD',
-        placeholder: '请选择日期',
       },
     },
   ],

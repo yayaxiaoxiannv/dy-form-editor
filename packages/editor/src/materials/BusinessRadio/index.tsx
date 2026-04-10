@@ -1,7 +1,7 @@
 import { createBehavior, createResource } from '@designable/core';
 import type { DnFC } from '@designable/react';
 import { Radio as AntdRadio } from 'antd';
-import { optionSchema } from '../schemaFactory';
+import { formElementSchema } from '../schemaFactory';
 import './styles.css';
 
 export interface IBusinessRadioProps {
@@ -79,9 +79,84 @@ export const BusinessRadio: DnFC<IBusinessRadioProps> = (props) => {
   );
 };
 
-// 从 optionSchema 中剔除不适用于 Radio 的属性
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const { mode, showSearch, allowClear, ...radioSchema } = optionSchema;
+// 为 Radio 定制 schema（不需要 mode 属性）
+const radioSchema = {
+  basicGroup: {
+    type: 'void',
+    'x-component': 'Collapse.Item',
+    'x-component-props': { header: '基础设置' },
+    properties: {
+      ...formElementSchema,
+    },
+  },
+  dataGroup: {
+    type: 'void',
+    'x-component': 'Collapse.Item',
+    'x-component-props': { header: '静态数据配置' },
+    properties: {
+      datasource: {
+        type: 'array',
+        'x-component': 'ArrayItems',
+        'x-decorator': 'FormItem',
+        items: {
+          type: 'object',
+          properties: {
+            space: {
+              type: 'void',
+              'x-component': 'Space',
+              'x-component-props': {
+                align: 'center',
+                style: { width: '100%', justifyContent: 'space-between' },
+              },
+              properties: {
+                sort: {
+                  type: 'void',
+                  'x-component': 'ArrayItems.SortHandle',
+                },
+                label: {
+                  title: '显示值',
+                  type: 'string',
+                  'x-decorator': 'FormItem',
+                  'x-component': 'Input',
+                  'x-component-props': {
+                    placeholder: '标签',
+                    style: { width: 120 },
+                  },
+                },
+                value: {
+                  title: '实际值',
+                  type: 'string',
+                  'x-decorator': 'FormItem',
+                  'x-component': 'Input',
+                  'x-component-props': {
+                    placeholder: '值',
+                    style: { width: 80 },
+                  },
+                },
+                remove: {
+                  type: 'void',
+                  'x-component': 'ArrayItems.Remove',
+                },
+              },
+            },
+          },
+        },
+        properties: {
+          add: {
+            type: 'void',
+            title: '添加选项',
+            'x-component': 'ArrayItems.Addition',
+            'x-component-props': {
+              style: {
+                marginBottom: 8,
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+};
 
 // Behavior 定义
 BusinessRadio.Behavior = createBehavior({
@@ -92,7 +167,6 @@ BusinessRadio.Behavior = createBehavior({
     propsSchema: {
       type: 'object',
       properties: {
-        // 使用剔除后的 schema，只保留适用于 Radio 的属性
         ...radioSchema,
       },
     },

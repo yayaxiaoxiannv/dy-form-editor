@@ -1,14 +1,8 @@
 /**
  * Schema Factory - 配置工厂模式
- * 
- * 通过 TypeScript 对象展开模拟接口继承，将配置接口映射为 Designable 所需的 JSON Schema 片段。
- * 
- * 三层继承结构:
- * Layout (布局层) → FormElement (表单元素层) → Text (文本层)
  */
 
 // ==================== Layout 层 ====================
-// 对应接口：Layout - 基础布局配置
 export const layoutSchema = {
   span: {
     title: '占据栏数',
@@ -38,35 +32,22 @@ export const layoutSchema = {
 };
 
 // ==================== FormElement 层 ====================
-// 对应接口：FormElement - 表单元素通用配置（继承 Layout）
 export const formElementSchema = {
   ...layoutSchema,
   title: {
-    title: '显示名称 (Title)',
+    title: '显示名称',
     type: 'string',
     'x-decorator': 'FormItem',
     'x-component': 'Input',
   },
   name: {
-    title: '表单名 (Name)',
-    type: 'string',
-    'x-decorator': 'FormItem',
-    'x-component': 'Input',
-  },
-  placeholder: {
-    title: '提示信息',
+    title: '字段名',
     type: 'string',
     'x-decorator': 'FormItem',
     'x-component': 'Input',
   },
   disabled: {
     title: '是否禁用',
-    type: 'boolean',
-    'x-decorator': 'FormItem',
-    'x-component': 'Switch',
-  },
-  allowClear: {
-    title: '允许清除',
     type: 'boolean',
     'x-decorator': 'FormItem',
     'x-component': 'Switch',
@@ -87,178 +68,155 @@ export const formElementSchema = {
 };
 
 // ==================== Text 层 ====================
-// 对应接口：Text - 文本输入特有配置（继承 FormElement）
 export const textSchema = {
-  ...formElementSchema,
-  prefix: {
-    title: '前缀文字',
-    type: 'string',
-    'x-decorator': 'FormItem',
-    'x-component': 'Input',
-  },
-  suffix: {
-    title: '后缀文字',
-    type: 'string',
-    'x-decorator': 'FormItem',
-    'x-component': 'Input',
-  },
-  $change: {
-    title: 'Change 事件标识',
-    type: 'string',
-    'x-decorator': 'FormItem',
-    'x-component': 'Input',
-  },
-  $valid: {
-    title: 'Valid 事件标识',
-    type: 'string',
-    'x-decorator': 'FormItem',
-    'x-component': 'Input',
+  basicGroup: {
+    type: 'void',
+    title: '基础设置', // 【修复关键】：标题必须写在这里，CollapseItem 才会显示！
+    'x-component': 'CollapseItem',
+    properties: {
+      ...formElementSchema,
+      prefix: {
+        title: '前缀文字',
+        type: 'string',
+        'x-decorator': 'FormItem',
+        'x-component': 'Input',
+      },
+      suffix: {
+        title: '后缀文字',
+        type: 'string',
+        'x-decorator': 'FormItem',
+        'x-component': 'Input',
+      },
+    },
   },
 };
 
 // ==================== Option 层 ====================
-// 对应接口：TOption - 选项类组件通用配置（继承 FormElement）
 export const optionSchema = {
-  ...formElementSchema,
-  mode: {
-    title: '选择模式',
-    type: 'string',
-    enum: [
-      { label: '单选', value: 'single' },
-      { label: '多选', value: 'multiple' },
-    ],
-    default: 'single',
-    'x-decorator': 'FormItem',
-    'x-component': 'Radio.Group',
-    'x-component-props': {
-      optionType: 'button',
+  basicGroup: {
+    type: 'void',
+    title: '基础设置',
+    'x-component': 'CollapseItem',
+    properties: {
+      ...formElementSchema,
+      mode: {
+        title: '选择模式',
+        type: 'string',
+        enum: [
+          { label: '单选', value: 'single' },
+          { label: '多选', value: 'multiple' },
+        ],
+        default: 'single',
+        'x-decorator': 'FormItem',
+        'x-component': 'Radio.Group',
+        'x-component-props': {
+          optionType: 'button',
+        },
+      },
     },
   },
-  showSearch: {
-    title: '支持搜索',
-    type: 'boolean',
-    'x-decorator': 'FormItem',
-    'x-component': 'Switch',
-  },
-  datasource: {
-    title: '静态选项数据',
-    type: 'array',
-    'x-decorator': 'FormItem',
-    'x-component': 'DataSourceSetter',
-  },
-  $datasource: {
-    title: '动态数据源 (API)',
-    type: 'string',
-    description: '输入后端接口标识，将覆盖静态选项',
-    'x-decorator': 'FormItem',
-    'x-component': 'Input',
-  },
-  $change: {
-    title: 'Change 事件标识',
-    type: 'string',
-    'x-decorator': 'FormItem',
-    'x-component': 'Input',
-  },
-};
-
-// ==================== Date 层 ====================
-// 对应接口：TTDateElement - 日期类组件通用配置（继承 FormElement）
-export const dateElementSchema = {
-  ...formElementSchema,
-  picker: {
-    title: '选择器类型',
-    type: 'string',
-    enum: [
-      { label: '日期', value: 'date' },
-      { label: '月份', value: 'month' },
-      { label: '周', value: 'week' },
-      { label: '年份', value: 'year' },
-    ],
-    default: 'date',
-    'x-decorator': 'FormItem',
-    'x-component': 'Select',
-  },
-  format: {
-    title: '格式化 (Format)',
-    type: 'string',
-    description: '例如：YYYY-MM-DD 或 YYYY-MM-DD HH:mm:ss',
-    default: 'YYYY-MM-DD',
-    'x-decorator': 'FormItem',
-    'x-component': 'Input',
-  },
-  $change: {
-    title: 'Change 事件标识',
-    type: 'string',
-    'x-decorator': 'FormItem',
-    'x-component': 'Input',
-  },
-};
-
-// ==================== Checkbox 层 ====================
-// 对应接口：TCheckbox - 复选框组件通用配置（基于 optionSchema 派生）
-// 剔除 mode 属性（复选框天然是多选），添加 useCheckAll 开关
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const { mode: _mode, ...baseOptionSchema } = optionSchema;
-
-export const checkboxSchema = {
-  ...baseOptionSchema,
-  useCheckAll: {
-    title: '启用全选',
-    type: 'boolean',
-    default: false,
-    'x-decorator': 'FormItem',
-    'x-component': 'Switch',
-  },
-};
-
-// ==================== Table 层 ====================
-// 对应接口：TTableColumn - 表格列配置对象结构
-const tableColumnSchema = {
-  type: 'object',
-  properties: {
-    // 列基础配置
-    title: {
-      title: '列名',
-      type: 'string',
-      'x-decorator': 'FormItem',
-      'x-component': 'Input',
-    },
-    name: {
-      title: '字段名',
-      type: 'string',
-      'x-decorator': 'FormItem',
-      'x-component': 'Input',
-    },
-    width: {
-      title: '列宽',
-      type: 'number',
-      'x-decorator': 'FormItem',
-      'x-component': 'NumberPicker',
-    },
-    // 控件类型联动机制
-    type: {
-      title: '控件类型',
-      type: 'string',
-      enum: [
-        { label: '文本输入 (Input)', value: 'text' },
-        { label: '下拉选择 (Select)', value: 'select' },
-        { label: '日期选择 (Date)', value: 'date' },
-      ],
-      default: 'text',
-      'x-decorator': 'FormItem',
-      'x-component': 'Select',
-    },
-    // 下拉选项数据（仅当 type 为 select 时展示）
-    datasource: {
-      title: '选项数据',
-      type: 'array',
-      'x-decorator': 'FormItem',
-      'x-component': 'DataSourceSetter',
-      'x-reactions': {
-        dependencies: ['.type'],
-        fulfill: {
-          state: {
-            visible: '{{$deps[0] === "select"}}',
+  // 静态数据配置分组
+  dataGroup: {
+    type: 'void',
+    title: '静态数据配置',
+    'x-component': 'CollapseItem',
+    properties: {
+      datasource: {
+        type: 'array',
+        'x-component': 'ArrayItems',
+        'x-decorator': 'FormItem',
+        items: {
+          type: 'object',
+          'x-component': 'ArrayItems.Item',
+          'x-component-props': {
+            style: {
+              padding: '12px',
+              border: '1px solid #e8e8e8',
+              marginBottom: '12px',
+              borderRadius: '4px',
+              backgroundColor: '#fafafa',
+            },
+          },
+          properties: {
+            // 结构隔离层：切断 ArrayItems.Item 默认的横向 Flex 布局，强制内部垂直排布
+            layoutWrapper: {
+              type: 'void',
+              'x-component': 'Space',
+              'x-component-props': {
+                direction: 'vertical',
+                style: { width: '100%' },
+              },
+              properties: {
+                label: {
+                  title: '显示名称',
+                  type: 'string',
+                  'x-decorator': 'FormItem',
+                  'x-decorator-props': {
+                    layout: 'horizontal',
+                    labelWidth: 70,     // 强制固定标签宽度
+                    labelAlign: 'left', // 强制左对齐
+                    colon: true,        // 显示冒号
+                  },
+                  'x-component': 'Input',
+                  'x-component-props': {
+                    placeholder: '请输入显示名称',
+                  },
+                },
+                value: {
+                  title: '实际值',
+                  type: 'string',
+                  'x-decorator': 'FormItem',
+                  'x-decorator-props': {
+                    layout: 'horizontal',
+                    labelWidth: 70,     // 与显示名称保持绝对一致
+                    labelAlign: 'left',
+                    colon: true,
+                  },
+                  'x-component': 'Input',
+                  'x-component-props': {
+                    placeholder: '请输入实际值',
+                  },
+                },
+                // 操作按钮组
+                actions: {
+                  type: 'void',
+                  'x-component': 'Space',
+                  'x-component-props': {
+                    style: {
+                      width: '100%',
+                      justifyContent: 'flex-start', // 按钮靠左排列，与输入框左侧对齐
+                      marginTop: 4
+                    },
+                  },
+                  properties: {
+                    moveUp: {
+                      type: 'void',
+                      'x-component': 'ArrayItems.MoveUp',
+                    },
+                    moveDown: {
+                      type: 'void',
+                      'x-component': 'ArrayItems.MoveDown',
+                    },
+                    remove: {
+                      type: 'void',
+                      'x-component': 'ArrayItems.Remove',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        properties: {
+          add: {
+            type: 'void',
+            title: '添加选项',
+            'x-component': 'ArrayItems.Addition',
+            'x-component-props': {
+              style: {
+                marginBottom: 8,
+              },
+            },
           },
         },
       },
@@ -266,29 +224,95 @@ const tableColumnSchema = {
   },
 };
 
-// 对应接口：TTable - 表格组件配置
+// ==================== Date 层 ====================
+export const dateElementSchema = {
+  basicGroup: {
+    type: 'void',
+    title: '基础设置',
+    'x-component': 'CollapseItem',
+    properties: {
+      ...formElementSchema,
+      picker: {
+        title: '选择器类型',
+        type: 'string',
+        enum: [
+          { label: '日期', value: 'date' },
+          { label: '月份', value: 'month' },
+          { label: '周', value: 'week' },
+          { label: '年份', value: 'year' },
+        ],
+        default: 'date',
+        'x-decorator': 'FormItem',
+        'x-component': 'Select',
+      },
+      format: {
+        title: '格式化',
+        type: 'string',
+        description: '例如：YYYY-MM-DD',
+        default: 'YYYY-MM-DD',
+        'x-decorator': 'FormItem',
+        'x-component': 'Input',
+      },
+    },
+  },
+};
+
+// ==================== Checkbox 层 ====================
+export const checkboxSchema = {
+  basicGroup: {
+    type: 'void',
+    title: '基础设置',
+    'x-component': 'CollapseItem',
+    properties: {
+      ...formElementSchema,
+      useCheckAll: {
+        title: '启用全选',
+        type: 'boolean',
+        default: false,
+        'x-decorator': 'FormItem',
+        'x-component': 'Switch',
+      },
+    },
+  },
+  dataGroup: optionSchema.dataGroup, // 复用 Option 的静态数据配置
+};
+
+// ==================== Table 层 ====================
 export const tableSchema = {
-  ...formElementSchema,
-  bordered: {
-    title: '显示边框',
-    type: 'boolean',
-    default: true,
-    'x-decorator': 'FormItem',
-    'x-component': 'Switch',
+  basicGroup: {
+    type: 'void',
+    title: '基础设置',
+    'x-component': 'CollapseItem',
+    properties: {
+      ...formElementSchema,
+      bordered: {
+        title: '显示边框',
+        type: 'boolean',
+        default: true,
+        'x-decorator': 'FormItem',
+        'x-component': 'Switch',
+      },
+      canInsert: {
+        title: '允许新增行',
+        type: 'boolean',
+        default: true,
+        'x-decorator': 'FormItem',
+        'x-component': 'Switch',
+      },
+    },
   },
-  canInsert: {
-    title: '允许新增行',
-    type: 'boolean',
-    default: true,
-    'x-decorator': 'FormItem',
-    'x-component': 'Switch',
-  },
-  // 核心：将 columns 映射为右侧面板的可编辑数组
-  columns: {
-    title: '列配置',
-    type: 'array',
-    'x-decorator': 'FormItem',
-    'x-component': 'ArrayItems',
-    items: tableColumnSchema,
+  columnGroup: {
+    type: 'void',
+    title: '数据列配置', // 【修复关键】：面板标题
+    'x-component': 'CollapseItem',
+    properties: {
+      columns: {
+        // title: '列与子组件配置', (此处可以留空，因为弹窗按钮自带文字说明)
+        type: 'array',
+        'x-decorator': 'FormItem',
+        // 【调用问题 5 决定的弹窗设置器】
+        'x-component': 'TableColumnSetter',
+      },
+    },
   },
 };

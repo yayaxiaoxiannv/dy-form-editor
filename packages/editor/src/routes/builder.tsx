@@ -48,6 +48,7 @@ import {BusinessDate} from '../materials/BusinessDate';
 import {BusinessDateRange} from '../materials/BusinessDateRange';
 import {BusinessCheckbox} from '../materials/BusinessCheckbox';
 import {BusinessTable} from '../materials/BusinessTable';
+import {TableColumnSetter} from '../components/setters/TableColumnSetter';
 
 // Antd v4 全局样式
 import 'antd/dist/antd.css';
@@ -192,7 +193,7 @@ export default function FormBuilder() {
                 {/* 右侧：属性配置区 */}
                 {/* @ts-expect-error - SettingsPanel accepts children */}
                 <SettingsPanel title="属性配置">
-                    <SettingsForm/>
+                    <SettingsForm components={{ TableColumnSetter }}/>
                 </SettingsPanel>
             </StudioPanel>
         </Designer>

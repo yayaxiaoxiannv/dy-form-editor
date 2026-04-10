@@ -35,9 +35,9 @@ export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
   const {
     title,
     span,
-    bordered = true,
-    canInsert = true,
-    columns = [],
+    bordered,
+    canInsert,
+    columns,
     disabled,
     hidden,
     classNames,
@@ -52,7 +52,7 @@ export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
   }
 
   // 将配置项中的 columns 转换为 Antd Table 需要的 columns 结构
-  const antdColumns = columns.map((col) => ({
+  const antdColumns = (columns || []).map((col) => ({
     title: col.title || '未命名列',
     dataIndex: col.name,
     key: col.name,
@@ -65,9 +65,14 @@ export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
     ),
   }));
 
+  // 使用 key 强制 Table 在 columns 变化时重新渲染
+  // 使用 JSON.stringify 确保列内容（不仅仅是数量）变化时触发更新
+  const tableKey = JSON.stringify(columns) + String(bordered);
+
   const renderContent = () => (
     <div style={{ border: bordered ? '1px solid #f0f0f0' : 'none', padding: 8 }}>
       <Table
+        key={tableKey}
         columns={antdColumns}
         dataSource={[]} // 编排态无需真实数据
         bordered={bordered}
@@ -101,7 +106,7 @@ export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
 
 // Behavior 定义
 BusinessTable.Behavior = createBehavior({
-  name: 'ArrayTableSource',
+  name: 'BusinessTable',
   selector: (node) => node.componentName === 'BusinessTable',
   designerProps: {
     // 明确声明为非容器元素
@@ -124,17 +129,13 @@ BusinessTable.Resource = createResource({
     {
       componentName: 'BusinessTable',
       props: {
-        type: 'table',
         title: '数据表格',
         name: `table_${Math.random().toString(36).substring(2, 8)}`,
         span: 24,
         layout: 'vertical',
         bordered: true,
         canInsert: true,
-        columns: [
-          { title: '列 1', name: 'col1', type: 'text' },
-          { title: '列 2', name: 'col2', type: 'select' },
-        ],
+        columns: [],
       },
     },
   ],

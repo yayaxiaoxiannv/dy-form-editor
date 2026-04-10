@@ -2,6 +2,8 @@ import { createBehavior, createResource } from '@designable/core';
 import type { DnFC } from '@designable/react';
 import { Checkbox } from 'antd';
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
+// 【修复 1 核心】：引入 observer，使其能够响应 AST 树上的深层原地数组修改
+import { observer } from '@formily/react';
 import { checkboxSchema } from '../schemaFactory';
 import './styles.css';
 
@@ -21,12 +23,9 @@ export interface IBusinessCheckboxProps {
 
 /**
  * BusinessCheckbox - 复选框业务组件
- *
- * 基于 Ant Design Checkbox.Group 实现
- * 支持多选提交、全选/半选状态管理
- * 作为状态聚合器，在用户点击全选时批量提交所有选项值
  */
-export const BusinessCheckbox: DnFC<IBusinessCheckboxProps> = (props) => {
+// 【修复 1】：用 observer 包裹组件实体，通过 TypeScript as unknown 维持 DnFC 类型
+export const BusinessCheckbox: DnFC<IBusinessCheckboxProps> = observer((props: IBusinessCheckboxProps) => {
   const {
     title,
     span,
@@ -43,85 +42,84 @@ export const BusinessCheckbox: DnFC<IBusinessCheckboxProps> = (props) => {
 
   const spanClass = `grid-item-span-${span || 24}`;
 
-  // 如果 hidden 为 true，不渲染任何内容
-  if (hidden) {
-    return null;
-  }
+  if (hidden) return null;
 
-  // 核心机制：提取全量有效 value 集合
-  const plainOptions = datasource.map((item) => item.value);
+  // 【修复 2 核心】：防崩与占位。清洗 ArrayItems 产生的空对象
+  // 必须保证提供给 Antd 的每一项都有明确的 string 类型 value
+  const safeDatasource = datasource.map((item, index) => {
+    const safeLabel = item?.label !== undefined && item.label !== '' ? item.label : `未命名选项 ${index + 1}`;
+    const safeValue = item?.value !== undefined && item.value !== '' ? item.value : `__empty_val_${index}`;
+    return { label: String(safeLabel), value: String(safeValue) };
+  });
 
-  // 派生状态计算
+  // 核心机制：提取全量安全的 value 集合
+  const plainOptions = safeDatasource.map((item) => item.value);
+
+  // 派生状态计算 (基于 value)
   const checkedCount = value.length;
   const totalCount = plainOptions.length;
-  // 半选状态：有选中的，但没全选
   const indeterminate = checkedCount > 0 && checkedCount < totalCount;
-  // 全选状态：有选项，且全部被选中
   const isCheckAll = totalCount > 0 && checkedCount === totalCount;
 
   // 全选按钮事件劫持
   const onCheckAllChange = (e: CheckboxChangeEvent) => {
-    // 如果勾选，提交全量数组；如果取消，提交空数组
     onChange?.(e.target.checked ? plainOptions : []);
   };
 
   const renderContent = () => (
-    <div>
-      {/* 基础复选框组 */}
-      <Checkbox.Group
-        value={value}
-        onChange={(checkedValues) => onChange?.(checkedValues as string[])}
-        disabled={disabled}
-        options={datasource}
-      />
-    </div>
+      <div>
+        <Checkbox.Group
+            value={value}
+            onChange={(checkedValues) => onChange?.(checkedValues as string[])}
+            disabled={disabled}
+            options={safeDatasource} // 【关键】：传递经过清洗的安全数据
+        />
+      </div>
   );
 
   return (
-    <div
-      {...engineProps}
-      className={`custom-input-wrapper ${spanClass}${classNames ? ' ' + classNames : ''}`}
-    >
-      {layout === 'horizontal' ? (
-        // 水平布局：标题和复选框组并排，全选按钮与标题同行右对齐
-        <div style={{ display: 'flex', alignItems: 'flex-start', marginBottom: 8 }}>
-          <span style={{ width: 100, marginRight: 8, paddingTop: 4 }}>{title}</span>
-          <div style={{ flex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            {renderContent()}
-            {useCheckAll && totalCount > 0 && (
-              <Checkbox
-                indeterminate={indeterminate}
-                onChange={onCheckAllChange}
-                checked={isCheckAll}
-                disabled={disabled}
-              >
-                全选
-              </Checkbox>
-            )}
-          </div>
-        </div>
-      ) : (
-        // 垂直布局：标题在复选框组上方，全选按钮右对齐
-        <div style={{ marginBottom: 8 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-            <span style={{ fontWeight: 500 }}>{title}</span>
-            {useCheckAll && totalCount > 0 && (
-              <Checkbox
-                indeterminate={indeterminate}
-                onChange={onCheckAllChange}
-                checked={isCheckAll}
-                disabled={disabled}
-              >
-                全选
-              </Checkbox>
-            )}
-          </div>
-          {renderContent()}
-        </div>
-      )}
-    </div>
+      <div
+          {...engineProps}
+          className={`custom-input-wrapper ${spanClass}${classNames ? ' ' + classNames : ''}`}
+      >
+        {layout === 'horizontal' ? (
+            <div style={{ display: 'flex', alignItems: 'flex-start', marginBottom: 8 }}>
+              <span style={{ width: 100, marginRight: 8, paddingTop: 4 }}>{title}</span>
+              <div style={{ flex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                {renderContent()}
+                {useCheckAll && totalCount > 0 && (
+                    <Checkbox
+                        indeterminate={indeterminate}
+                        onChange={onCheckAllChange}
+                        checked={isCheckAll}
+                        disabled={disabled}
+                    >
+                      全选
+                    </Checkbox>
+                )}
+              </div>
+            </div>
+        ) : (
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                <span style={{ fontWeight: 500 }}>{title}</span>
+                {useCheckAll && totalCount > 0 && (
+                    <Checkbox
+                        indeterminate={indeterminate}
+                        onChange={onCheckAllChange}
+                        checked={isCheckAll}
+                        disabled={disabled}
+                    >
+                      全选
+                    </Checkbox>
+                )}
+              </div>
+              {renderContent()}
+            </div>
+        )}
+      </div>
   );
-};
+}) as unknown as DnFC<IBusinessCheckboxProps>; // 保持类型兼容
 
 // Behavior 定义
 BusinessCheckbox.Behavior = createBehavior({
@@ -132,7 +130,6 @@ BusinessCheckbox.Behavior = createBehavior({
     propsSchema: {
       type: 'object',
       properties: {
-        // 使用 Schema Factory 定义的 checkboxSchema
         ...checkboxSchema,
       },
     },
@@ -155,7 +152,6 @@ BusinessCheckbox.Resource = createResource({
         datasource: [
           { label: '选项一', value: '1' },
           { label: '选项二', value: '2' },
-          { label: '选项三', value: '3' },
         ],
       },
     },

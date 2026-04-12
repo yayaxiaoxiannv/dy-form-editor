@@ -16,3 +16,5 @@ export { DFormBlock } from './components/DFormBlock';
 export { DSelect } from './components/DSelect';
 export { DRadio } from './components/DRadio';
 export { DCheckbox } from './components/DCheckbox';
+export { DDatePicker } from './components/DDatePicker';
+export { DDateRangePicker } from './components/DDateRangePicker';

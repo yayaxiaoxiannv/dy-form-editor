@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { MobileDynamicForm, selectFormSchema, selectFormEvents, selectFormDefaultValues, selectFormDataSources } from '@dy-form/components'
+import { MobileDynamicForm, dateFormSchema, dateFormEvents, dateFormDefaultValues } from '@dy-form/components'
 import 'antd/dist/antd.css'
 import '@dy-form/components/src/styles/mobile.less'
 
@@ -26,7 +26,7 @@ function MobilePreviewPage() {
             移动端表单预览
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Mobile 皮肤 - 选项类表单
+            Mobile 皮肤 - 日期类表单
           </p>
         </div>
 
@@ -35,17 +35,16 @@ function MobilePreviewPage() {
           {/* 卡片头部 */}
           <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50">
             <h2 className="text-sm font-medium text-gray-900">
-              选项类表单（Select、Radio、Checkbox）
+              日期类表单（DatePicker、DateRange）
             </h2>
           </div>
 
           {/* 卡片内容 - 表单区域 */}
           <div className="p-0">
             <MobileDynamicForm
-              schema={selectFormSchema}
-              events={selectFormEvents}
-              defaultValues={selectFormDefaultValues}
-              dataSources={selectFormDataSources}
+              schema={dateFormSchema}
+              events={dateFormEvents}
+              defaultValues={dateFormDefaultValues}
               onSubmit={handleSubmit}
             />
           </div>

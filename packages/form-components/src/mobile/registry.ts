@@ -10,6 +10,8 @@ import { DFormBlock } from '../desktop/components/DFormBlock';
 import { DSelect } from '../desktop/components/DSelect';
 import { DRadio } from '../desktop/components/DRadio';
 import { DCheckbox } from '../desktop/components/DCheckbox';
+import { DDatePicker } from '../desktop/components/DDatePicker';
+import { DDateRangePicker } from '../desktop/components/DDateRangePicker';
 
 /**
  * 表单类型渲染器注册表
@@ -22,4 +24,6 @@ export const FormTypeRender: Record<string, React.FC<any>> = {
   select: DSelect,
   radio: DRadio,
   checkbox: DCheckbox,
+  date: DDatePicker,
+  dateRange: DDateRangePicker,
 };

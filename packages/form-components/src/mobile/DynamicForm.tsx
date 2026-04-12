@@ -5,7 +5,7 @@
 
 import { Form, Button } from 'antd';
 import { get } from 'lodash-es';
-import { FormTypeRender } from './registry';
+import { FormTypeRender } from './mobileRegistry';
 import type { FormElement, TFormBlock, FormEvents, FormEventContext, DataSourceFetchers, KV } from '../form-type';
 
 interface DynamicFormProps {

@@ -7,7 +7,7 @@ export { DynamicForm } from './DynamicForm';
 export { DynamicForm as MobileDynamicForm } from './DynamicForm';
 
 // 组件注册表
-export { FormTypeRender } from './registry';
+export { FormTypeRender } from './mobileRegistry';
 
 // 复用 Desktop 组件
 export { DInput } from '../desktop/components/DInput';
@@ -17,3 +17,8 @@ export { DFormBlock } from '../desktop/components/DFormBlock';
 export { DSelect } from '../desktop/components/DSelect';
 export { DRadio } from '../desktop/components/DRadio';
 export { DCheckbox } from '../desktop/components/DCheckbox';
+export { DDatePicker } from '../desktop/components/DDatePicker';
+export { DDateRangePicker } from '../desktop/components/DDateRangePicker';
+
+// 移动端专用组件
+export { DMobileDateRangePicker } from './components/DMobileDateRangePicker';

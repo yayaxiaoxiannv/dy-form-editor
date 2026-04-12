@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { DynamicForm, selectFormSchema, selectFormEvents, selectFormDefaultValues, selectFormDataSources } from '@dy-form/components'
+import { DynamicForm, dateFormSchema, dateFormEvents, dateFormDefaultValues } from '@dy-form/components'
 import 'antd/dist/antd.css'
 import '@dy-form/components/src/styles/desktop.less'
 
@@ -20,15 +20,14 @@ function PreviewPage() {
   return (
     <div className="max-w-5xl mx-auto py-8 px-4">
       <h1 className="text-2xl font-bold text-gray-800 mb-6">
-        选项类表单预览
+        日期类表单预览
       </h1>
 
       {/* 表单区域 */}
       <DynamicForm
-        schema={selectFormSchema}
-        events={selectFormEvents}
-        defaultValues={selectFormDefaultValues}
-        dataSources={selectFormDataSources}
+        schema={dateFormSchema}
+        events={dateFormEvents}
+        defaultValues={dateFormDefaultValues}
         onSubmit={handleSubmit}
       />
 

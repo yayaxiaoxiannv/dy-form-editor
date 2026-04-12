@@ -42,7 +42,7 @@ export interface TCustomComponent extends FormElement {
     $change?: string; // 触发变更的事件名称
     $valid?: string;  // 校验触发的事件名称
     $datasource?: string;
-    datasource: any;
+    datasource?: KV[];
 }
 
 // 单行文本

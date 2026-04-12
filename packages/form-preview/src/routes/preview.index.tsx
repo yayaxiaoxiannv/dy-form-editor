@@ -1,6 +1,24 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { DynamicForm, textFormSchema, textFormEvents, textFormDefaultValues, selectFormSchema, selectFormEvents, selectFormDefaultValues, selectFormDataSources, dateFormSchema, dateFormEvents, dateFormDefaultValues, tableFormSchema, tableFormEvents, tableFormDefaultValues, tableFormDataSources } from '@dy-form/components'
+import {
+    DynamicForm,
+    textFormSchema,
+    textFormEvents,
+    textFormDefaultValues,
+    selectFormSchema,
+    selectFormEvents,
+    selectFormDefaultValues,
+    selectFormDataSources,
+    dateFormSchema,
+    dateFormEvents,
+    dateFormDefaultValues,
+    tableFormSchema,
+    tableFormEvents,
+    tableFormDefaultValues,
+    tableFormDataSources,
+    type CustomComponents,
+    type TCustomComponent
+} from '@dy-form/components'
 import 'antd/dist/antd.css'
 import '@dy-form/components/src/styles/desktop.less'
 
@@ -17,25 +35,73 @@ function PreviewPage() {
     alert('表单提交成功！\n\n' + JSON.stringify(data, null, 2))
   }
 
+  // 自定义组件示例
+  const CustomTagComponent = ({ schema }: { schema: any }) => {
+    const { title, datasource, component } = schema || {};
+    return (
+      <div style={{ padding: '12px', border: '1px dashed #1890ff', borderRadius: '4px', backgroundColor: '#e6f7ff' }}>
+        <div style={{ fontWeight: 500, marginBottom: '8px' }}>{title} - {component}</div>
+        <div style={{ fontSize: '12px', color: '#666' }}>
+          {datasource ? JSON.stringify(datasource) : '无静态数据'}
+        </div>
+      </div>
+    );
+  };
+
+  const customComponents: CustomComponents = {
+    'CustomTag': CustomTagComponent,
+  };
+
+  // 自定义组件 schema 示例
+  const customFormSchema = [
+    {
+      type: 'custom' as const,
+      name: 'custom_tag_1',
+      title: '自定义标签组件',
+      component: 'CustomTag',
+      span: 24,
+      layout: 'vertical',
+      datasource: [{ label: 'label', value: 'value2' }],
+    } as TCustomComponent,
+    {
+      type: 'custom' as const,
+      name: 'custom_tag_2',
+      title: '未注册的组件（应跳过）',
+      component: 'NotRegistered',
+      span: 24,
+      layout: 'vertical',
+    } as TCustomComponent,
+  ];
+
   return (
     <div className="max-w-6xl mx-auto py-8 px-4">
       <h1 className="text-2xl font-bold text-gray-800 mb-6">
         动态表单预览
       </h1>
 
-      {/* 文本类表单区域 */}
+      {/* 自定义组件示例区域 */}
       <div className="mb-12">
         <h2 className="text-xl font-semibold text-gray-700 mb-4">
-          文本类表单
+          自定义组件示例
         </h2>
+        <DynamicForm
+          schema={customFormSchema}
+          customComponents={customComponents}
+          onSubmit={handleSubmit}
+        />
+        <p className="text-sm text-gray-500 mt-2">
+          说明：第一个组件正常渲染，第二个组件（NotRegistered）未注册，会被静默跳过。
+        </p>
+      </div>
+
+      {/* 分隔线 */}
+      <hr className="my-8 border-gray-300" />
         <DynamicForm
           schema={textFormSchema}
           events={textFormEvents}
           defaultValues={textFormDefaultValues}
           onSubmit={handleSubmit}
         />
-      </div>
-
       {/* 分隔线 */}
       <hr className="my-8 border-gray-300" />
 

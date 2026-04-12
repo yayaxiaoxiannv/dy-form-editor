@@ -5,6 +5,7 @@
 // 核心渲染引擎
 export { DynamicForm } from './DynamicForm';
 export { DynamicForm as MobileDynamicForm } from './DynamicForm';
+export type { CustomComponents } from './DynamicForm';
 
 // 组件注册表
 export { FormTypeRender } from './mobileRegistry';

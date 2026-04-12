@@ -8,11 +8,17 @@ import { get } from 'lodash-es';
 import { FormTypeRender } from './registry';
 import type { FormElement, TFormBlock, FormEvents, FormEventContext, DataSourceFetchers, KV } from '../form-type';
 
+// 自定义组件映射类型
+export interface CustomComponents {
+  [componentName: string]: React.ComponentType<any>;
+}
+
 interface DynamicFormProps {
   schema: Array<TFormBlock | FormElement>;
   defaultValues?: Record<string, any>;
   events?: FormEvents;
   dataSources?: DataSourceFetchers;
+  customComponents?: CustomComponents;
   onSubmit: (data: Record<string, any>) => void;
 }
 
@@ -21,6 +27,7 @@ export const DynamicForm = ({
   defaultValues,
   events,
   dataSources,
+  customComponents,
   onSubmit,
 }: DynamicFormProps) => {
   const [form] = Form.useForm();
@@ -42,6 +49,39 @@ export const DynamicForm = ({
    * 递归渲染节点
    */
   const renderNode = (node: TFormBlock | FormElement) => {
+    // 处理 custom 类型组件
+    if (node.type === 'custom') {
+      const customNode = node as FormElement & { component?: string };
+      const componentName = customNode.component;
+      
+      // 从 customComponents 中查找组件
+      if (componentName && customComponents) {
+        const CustomComponent = customComponents[componentName];
+        if (CustomComponent) {
+          // 找到组件，进行渲染
+          const namePath = node.name.includes('.')
+            ? node.name.split('.')
+            : [node.name];
+          
+          return (
+            <Form.Item
+              key={node.name}
+              name={namePath}
+              label={node.title}
+              hidden={node.hidden}
+              className={node.span ? `form-item-span span-${node.span}` : ''}
+            >
+              <CustomComponent schema={node} />
+            </Form.Item>
+          );
+        }
+        // 未找到组件，静默跳过（不渲染，不报错）
+        return null;
+      }
+      // 没有传入 customComponents，静默跳过
+      return null;
+    }
+    
     const Component = FormTypeRender[node.type];
 
     // 未找到注册组件

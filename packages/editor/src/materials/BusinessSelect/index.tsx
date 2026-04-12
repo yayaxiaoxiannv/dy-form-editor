@@ -1,7 +1,7 @@
 import { createBehavior, createResource } from '@designable/core';
 import type { DnFC } from '@designable/react';
 import { Select as AntdSelect } from 'antd';
-import { optionSchema } from '../schemaFactory';
+import { selectSchema } from './setting';
 import './styles.css';
 
 export interface IBusinessSelectProps {
@@ -92,7 +92,7 @@ BusinessSelect.Behavior = createBehavior({
     propsSchema: {
       type: 'object',
       properties: {
-        ...optionSchema,
+        ...selectSchema,
       },
     },
   },

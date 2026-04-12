@@ -3,7 +3,7 @@ import type { DnFC } from '@designable/react';
 import { Checkbox } from 'antd';
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
 import { observer } from '@formily/react';
-import { checkboxSchema } from '../schemaFactory';
+import { checkboxSchema } from './setting';
 import './styles.css';
 
 export interface IBusinessCheckboxProps {

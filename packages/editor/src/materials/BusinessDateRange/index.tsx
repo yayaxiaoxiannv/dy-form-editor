@@ -3,7 +3,7 @@ import type { DnFC } from '@designable/react';
 import { DatePicker } from 'antd';
 import moment from 'moment';
 import type { Moment } from 'moment';
-import { dateElementSchema } from '../schemaFactory';
+import { dateElementSchema } from './setting';
 import './styles.css';
 
 const { RangePicker } = DatePicker;

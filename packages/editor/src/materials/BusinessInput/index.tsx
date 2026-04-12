@@ -1,7 +1,7 @@
 import { createBehavior, createResource } from '@designable/core';
 import type { DnFC } from '@designable/react';
 import { Input as AntdInput } from 'antd';
-import { textSchema } from '../schemaFactory';
+import { textSchema } from './setting';
 import './styles.css';
 
 export interface IBusinessInputProps {

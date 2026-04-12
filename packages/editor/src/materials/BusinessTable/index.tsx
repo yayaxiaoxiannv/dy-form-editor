@@ -2,7 +2,7 @@ import { createBehavior, createResource } from '@designable/core';
 import type { DnFC } from '@designable/react';
 import { Table, Button } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
-import { tableSchema } from '../schemaFactory';
+import { tableSchema } from './setting';
 import './styles.css';
 
 export interface IBusinessTableProps {

@@ -1,7 +1,7 @@
 import { createBehavior, createResource } from '@designable/core';
 import type { DnFC } from '@designable/react';
 import { Radio as AntdRadio } from 'antd';
-import { optionSchema } from '../schemaFactory';
+import { radioSchema } from './setting';
 import { observer } from '@formily/react';
 import './styles.css';
 
@@ -85,8 +85,7 @@ BusinessRadio.Behavior = createBehavior({
     propsSchema: {
       type: 'object',
       properties: {
-        basicGroup: optionSchema.basicGroup,
-        dataGroup: optionSchema.dataGroup,
+        ...radioSchema,
       },
     },
   },

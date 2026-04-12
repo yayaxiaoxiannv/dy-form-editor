@@ -1,17 +1,46 @@
 import { COMPONENT_TO_TYPE } from './registry';
-import type { FormElement, TFormBlock } from '@dy-form/components';
+import type {
+  FormElement,
+  TFormBlock,
+  TInput,
+  TNumberInput,
+  TSelect,
+  TTextArea,
+  TTime,
+  TDate,
+  TDateRange,
+  TFileUpload,
+  TTable,
+  TTreeSelect,
+  TRadio,
+  TCheckbox,
+  TSwitch,
+  TTransfer,
+  TCustomComponent,
+} from '@dy-form/components';
+
+// 定义设计器节点的类型
+interface DesignNode {
+  id: string;
+  componentName: string;
+  props?: Record<string, any>;
+  children?: DesignNode[];
+}
+
+// 所有支持的 DSL 元素类型联合
+type DSLElement = TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TCustomComponent | TFormBlock;
 
 /**
  * 核心逻辑：直接从设计器节点（TreeNode）提取业务 DSL
  */
-function extractTreeNodeToDSL(node: any): any | null {
+function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
   const componentName = node.componentName;
   const dslType = COMPONENT_TO_TYPE[componentName];
-  
+
   if (!dslType) return null;
 
   const props = node.props || {};
-  
+
   // 1. 基础属性提取 (从设计器节点的 props 中直接读取)
   const baseElement: FormElement = {
     type: dslType,
@@ -36,12 +65,12 @@ function extractTreeNodeToDSL(node: any): any | null {
         ...baseElement,
         prefix: props.prefix,
         suffix: props.suffix,
-      };
+      } as TInput;
 
     case 'formBlock':
       // 容器组件：递归处理子节点
-      const children: any[] = [];
-      (node.children || []).forEach((child: any) => {
+      const children: DSLElement[] = [];
+      (node.children || []).forEach((child: DesignNode) => {
           const childDSL = extractTreeNodeToDSL(child);
           if (childDSL) {
               children.push(childDSL);
@@ -52,6 +81,19 @@ function extractTreeNodeToDSL(node: any): any | null {
           children,
       } as TFormBlock;
 
+    case 'number':
+      return {
+        ...baseElement,
+        min: props.min,
+        max: props.max,
+      } as TNumberInput;
+
+    case 'textArea':
+      return {
+        ...baseElement,
+        rows: props.rows,
+      } as TTextArea;
+
     case 'select':
     case 'radio':
     case 'checkbox':
@@ -61,7 +103,13 @@ function extractTreeNodeToDSL(node: any): any | null {
           datasource: props.datasource,
           $datasource: props.$datasource,
           useCheckAll: props.useCheckAll,
-      };
+      } as TSelect | TRadio | TCheckbox;
+
+    case 'time':
+      return {
+          ...baseElement,
+          format: props.format,
+      } as TTime;
 
     case 'date':
     case 'dateRange':
@@ -69,7 +117,7 @@ function extractTreeNodeToDSL(node: any): any | null {
           ...baseElement,
           picker: props.picker,
           format: props.format,
-      };
+      } as TDate | TDateRange;
 
     case 'table':
       return {
@@ -77,23 +125,60 @@ function extractTreeNodeToDSL(node: any): any | null {
           bordered: props.bordered,
           canInsert: props.canInsert,
           columns: props.columns,
-      };
+      } as TTable;
+
+    case 'file':
+      return {
+          ...baseElement,
+          multiple: props.multiple,
+          accept: props.accept,
+          maxCount: props.maxCount,
+      } as TFileUpload;
+
+    case 'treeSelect':
+      return {
+          ...baseElement,
+          datasource: props.datasource,
+          $datasource: props.$datasource,
+      } as TTreeSelect;
+
+    case 'switch':
+      return {
+          ...baseElement,
+          value: props.value,
+      } as TSwitch;
+
+    case 'transfer':
+      return {
+          ...baseElement,
+          datasource: props.datasource,
+          $datasource: props.$datasource,
+          columns: props.columns,
+      } as TTransfer;
+
+    case 'custom':
+      return {
+          ...baseElement,
+          component: props.component,
+          datasource: props.datasource,
+          $datasource: props.$datasource,
+      } as TCustomComponent;
 
     default:
-      return baseElement;
+      return baseElement as DSLElement;
   }
 }
 
 /**
  * 主入口：将设计器当前树直接转换为业务 DSL 数组
  */
-export function transformTreeNodeToDSL(tree: any): Array<TFormBlock | FormElement> {
-  const dslList: Array<TFormBlock | FormElement> = [];
+export function transformTreeNodeToDSL(tree: DesignNode): Array<TFormBlock | DSLElement> {
+  const dslList: Array<TFormBlock | DSLElement> = [];
 
   // 设计器的树根通常是 'Form'，我们需要遍历它的子节点
   const rootChildren = tree.children || [];
 
-  rootChildren.forEach((child: any) => {
+  rootChildren.forEach((child: DesignNode) => {
     const dslElement = extractTreeNodeToDSL(child);
     if (dslElement) {
       dslList.push(dslElement);

@@ -6,12 +6,13 @@
 import { Form, Button } from 'antd';
 import { get } from 'lodash-es';
 import { FormTypeRender } from './registry';
-import type { FormElement, TFormBlock, FormEvents, FormEventContext } from '../form-type';
+import type { FormElement, TFormBlock, FormEvents, FormEventContext, DataSourceFetchers, KV } from '../form-type';
 
 interface DynamicFormProps {
   schema: Array<TFormBlock | FormElement>;
   defaultValues?: Record<string, any>;
   events?: FormEvents;
+  dataSources?: DataSourceFetchers;
   onSubmit: (data: Record<string, any>) => void;
 }
 
@@ -19,6 +20,7 @@ export const DynamicForm = ({
   schema,
   defaultValues,
   events,
+  dataSources,
   onSubmit,
 }: DynamicFormProps) => {
   const [form] = Form.useForm();
@@ -77,6 +79,15 @@ export const DynamicForm = ({
       }))
       .filter((r: any) => r.required || r.pattern || r.min || r.max || r.len) || [];
 
+    // 处理远程数据源
+    let dataSourceFetcher: (() => Promise<KV[]>) | undefined;
+    if ('$datasource' in elementNode && elementNode.$datasource && dataSources) {
+      const fetcherKey = elementNode.$datasource as string;
+      if (dataSources[fetcherKey]) {
+        dataSourceFetcher = dataSources[fetcherKey];
+      }
+    }
+
     return (
       <Form.Item
         key={elementNode.name}
@@ -89,6 +100,7 @@ export const DynamicForm = ({
           schema={elementNode}
           eventContext={eventContext}
           events={events}
+          dataSourceFetcher={dataSourceFetcher}
         />
       </Form.Item>
     );

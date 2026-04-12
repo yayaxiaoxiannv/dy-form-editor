@@ -13,3 +13,6 @@ export { DInput } from './components/DInput';
 export { DNumberInput } from './components/DNumberInput';
 export { DTextArea } from './components/DTextArea';
 export { DFormBlock } from './components/DFormBlock';
+export { DSelect } from './components/DSelect';
+export { DRadio } from './components/DRadio';
+export { DCheckbox } from './components/DCheckbox';

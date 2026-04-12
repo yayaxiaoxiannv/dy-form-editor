@@ -1,0 +1,263 @@
+/**
+ * Select、Radio、Checkbox 移动端皮肤样式
+ * 作用域：.mobile_dy_form
+ *
+ * shadcn/ui 风格：简洁、现代、移动端友好
+ */
+
+.mobile_dy_form {
+  // ============================================
+  // Select 组件样式
+  // ============================================
+  .ant-select {
+    width: 100%;
+  }
+
+  .ant-select-selector {
+    border: 1px solid #e4e4e7 !important; // zinc-200
+    border-radius: 6px !important;
+    min-height: 44px !important;
+    display: flex;
+    align-items: center;
+    transition: all 0.15s ease !important;
+
+    &:hover {
+      border-color: #a1a1aa !important; // zinc-400
+    }
+  }
+
+  .ant-select-focused .ant-select-selector {
+    border-color: #3b82f6 !important; // blue-500
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
+  }
+
+  .ant-select-disabled .ant-select-selector {
+    background: #f4f4f5 !important; // zinc-100
+    cursor: not-allowed;
+  }
+
+  // 多选标签
+  .ant-select-multiple .ant-select-selection-item {
+    background: #f4f4f5; // zinc-100
+    border: 1px solid #e4e4e7; // zinc-200
+    border-radius: 4px;
+    font-size: 13px;
+    padding: 2px 8px;
+    margin-right: 4px;
+    margin-bottom: 4px;
+
+    .ant-select-selection-item-remove {
+      color: #71717a; // zinc-500
+    }
+  }
+
+  // 下拉菜单
+  .ant-select-dropdown {
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+    .ant-select-item {
+      min-height: 44px; // 移动端友好的点击区域
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+
+      &.ant-select-item-option-selected {
+        background: #eff6ff; // blue-50
+        color: #3b82f6; // blue-500
+        font-weight: 500;
+      }
+
+      &.ant-select-item-option-disabled {
+        color: #a1a1aa; // zinc-400
+      }
+    }
+  }
+
+  // ============================================
+  // Radio 组件样式
+  // ============================================
+  .ant-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  // 每排最多 3 个，超出换行
+  .dy-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .dy-radio-item {
+    display: flex;
+    align-items: center;
+    // 每个 radio 占据约 1/3 宽度（减去 gap）
+    flex: 0 0 calc(33.3333% - 8px);
+    max-width: calc(33.3333% - 8px);
+    
+    // 移动端友好的点击区域
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #e4e4e7; // zinc-200
+    border-radius: 6px;
+    transition: all 0.15s ease;
+    margin: 0;
+    width: 100%;
+
+    &:hover {
+      border-color: #a1a1aa; // zinc-400
+      background: #fafafa; // zinc-50
+    }
+
+    &.ant-radio-wrapper-checked {
+      border-color: #3b82f6; // blue-500
+      background: #eff6ff; // blue-50
+
+      .ant-radio-inner {
+        border-color: #3b82f6; // blue-500
+
+        &::after {
+          background: #3b82f6; // blue-500
+        }
+      }
+    }
+
+    &.ant-radio-wrapper-disabled {
+      background: #f4f4f5; // zinc-100
+      cursor: not-allowed;
+
+      .ant-radio-inner {
+        background: #d4d4d8; // zinc-300
+      }
+    }
+    
+    // 修复选中 icon 中间的点不居中问题
+    .ant-radio {
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  // 响应式：小屏幕时每排 2 个
+  @media (max-width: 768px) {
+    .dy-radio-item {
+      flex: 0 0 calc(50% - 6px);
+      max-width: calc(50% - 6px);
+    }
+  }
+
+  // 超小屏幕时每排 1 个
+  @media (max-width: 480px) {
+    .dy-radio-item {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+  }
+
+  // 按钮风格 Radio（可选）
+  .ant-radio-button-wrapper {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    border: 1px solid #e4e4e7;
+    border-radius: 6px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+
+    &.ant-radio-button-wrapper-checked {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+  }
+
+  // ============================================
+  // Checkbox 组件样式
+  // ============================================
+  .ant-checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ant-checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    min-height: 44px; // 移动端友好的点击区域
+    padding: 8px 12px;
+    border: 1px solid #e4e4e7; // zinc-200
+    border-radius: 6px;
+    transition: all 0.15s ease;
+    margin: 0;
+    width: 100%;
+
+    &:hover {
+      border-color: #a1a1aa; // zinc-400
+      background: #fafafa; // zinc-50
+    }
+
+    &.ant-checkbox-wrapper-checked {
+      border-color: #3b82f6; // blue-500
+      background: #eff6ff; // blue-50
+
+      .ant-checkbox-inner {
+        background: #3b82f6; // blue-500
+        border-color: #3b82f6;
+      }
+    }
+
+    &.ant-checkbox-wrapper-disabled {
+      background: #f4f4f5; // zinc-100
+      cursor: not-allowed;
+
+      .ant-checkbox-inner {
+        background: #d4d4d8; // zinc-300
+        border-color: #d4d4d8;
+      }
+    }
+  }
+
+  .ant-checkbox-inner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #d4d4d8; // zinc-300
+    border-radius: 4px;
+    transition: all 0.15s ease;
+  }
+
+  // 全选复选框
+  .ant-checkbox-checkall {
+    font-weight: 600;
+    color: #27272a; // zinc-800
+    padding: 8px 12px;
+    border: 1px solid #e4e4e7;
+    border-radius: 6px;
+    background: #fafafa; // zinc-50
+  }
+
+  // ============================================
+  // 响应式优化
+  // ============================================
+  @media (max-width: 480px) {
+    .ant-radio-group,
+    .ant-checkbox-group {
+      gap: 8px;
+    }
+
+    .ant-radio-wrapper,
+    .ant-checkbox-wrapper {
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .ant-select-selector {
+      min-height: 40px;
+    }
+
+    .ant-select-item {
+      min-height: 40px;
+    }
+  }
+}

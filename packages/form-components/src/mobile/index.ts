@@ -14,3 +14,6 @@ export { DInput } from '../desktop/components/DInput';
 export { DNumberInput } from '../desktop/components/DNumberInput';
 export { DTextArea } from '../desktop/components/DTextArea';
 export { DFormBlock } from '../desktop/components/DFormBlock';
+export { DSelect } from '../desktop/components/DSelect';
+export { DRadio } from '../desktop/components/DRadio';
+export { DCheckbox } from '../desktop/components/DCheckbox';

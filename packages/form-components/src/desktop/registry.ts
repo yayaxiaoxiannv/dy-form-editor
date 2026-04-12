@@ -7,6 +7,9 @@ import { DInput } from './components/DInput';
 import { DNumberInput } from './components/DNumberInput';
 import { DTextArea } from './components/DTextArea';
 import { DFormBlock } from './components/DFormBlock';
+import { DSelect } from './components/DSelect';
+import { DRadio } from './components/DRadio';
+import { DCheckbox } from './components/DCheckbox';
 
 /**
  * 表单类型渲染器注册表
@@ -18,4 +21,7 @@ export const FormTypeRender: Record<string, React.FC<any>> = {
   textArea: DTextArea,
   number: DNumberInput,
   formBlock: DFormBlock,
+  select: DSelect,
+  radio: DRadio,
+  checkbox: DCheckbox,
 };

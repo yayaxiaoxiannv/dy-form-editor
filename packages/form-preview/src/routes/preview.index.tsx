@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { DynamicForm, textFormSchema, textFormEvents, textFormDefaultValues } from '@dy-form/components'
+import { DynamicForm, selectFormSchema, selectFormEvents, selectFormDefaultValues, selectFormDataSources } from '@dy-form/components'
 import 'antd/dist/antd.css'
 import '@dy-form/components/src/styles/desktop.less'
 
@@ -9,9 +9,9 @@ export const Route = createFileRoute('/preview/')({
 })
 
 function PreviewPage() {
-  const [submitResult, setSubmitResult] = useState<Record<string, any> | null>(null)
+  const [submitResult, setSubmitResult] = useState<Record<string, unknown> | null>(null)
 
-  const handleSubmit = (data: Record<string, any>) => {
+  const handleSubmit = (data: Record<string, unknown>) => {
     console.log('[Preview] 表单提交:', data)
     setSubmitResult(data)
     alert('表单提交成功！\n\n' + JSON.stringify(data, null, 2))
@@ -20,14 +20,15 @@ function PreviewPage() {
   return (
     <div className="max-w-5xl mx-auto py-8 px-4">
       <h1 className="text-2xl font-bold text-gray-800 mb-6">
-        文本类表单预览
+        选项类表单预览
       </h1>
 
       {/* 表单区域 */}
       <DynamicForm
-        schema={textFormSchema}
-        events={textFormEvents}
-        defaultValues={textFormDefaultValues}
+        schema={selectFormSchema}
+        events={selectFormEvents}
+        defaultValues={selectFormDefaultValues}
+        dataSources={selectFormDataSources}
         onSubmit={handleSubmit}
       />
 

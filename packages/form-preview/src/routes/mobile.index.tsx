@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { DynamicForm as MobileDynamicForm, textFormSchema, textFormEvents, textFormDefaultValues } from '@dy-form/components'
+import { MobileDynamicForm, selectFormSchema, selectFormEvents, selectFormDefaultValues, selectFormDataSources } from '@dy-form/components'
 import 'antd/dist/antd.css'
 import '@dy-form/components/src/styles/mobile.less'
 
@@ -9,9 +9,9 @@ export const Route = createFileRoute('/mobile/')({
 })
 
 function MobilePreviewPage() {
-  const [submitResult, setSubmitResult] = useState<Record<string, any> | null>(null)
+  const [submitResult, setSubmitResult] = useState<Record<string, unknown> | null>(null)
 
-  const handleSubmit = (data: Record<string, any>) => {
+  const handleSubmit = (data: Record<string, unknown>) => {
     console.log('[Mobile Preview] 表单提交:', data)
     setSubmitResult(data)
     alert('表单提交成功！\n\n' + JSON.stringify(data, null, 2))
@@ -26,7 +26,7 @@ function MobilePreviewPage() {
             移动端表单预览
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Mobile 皮肤
+            Mobile 皮肤 - 选项类表单
           </p>
         </div>
 
@@ -35,16 +35,17 @@ function MobilePreviewPage() {
           {/* 卡片头部 */}
           <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50">
             <h2 className="text-sm font-medium text-gray-900">
-              文本类表单
+              选项类表单（Select、Radio、Checkbox）
             </h2>
           </div>
 
           {/* 卡片内容 - 表单区域 */}
           <div className="p-0">
             <MobileDynamicForm
-              schema={textFormSchema}
-              events={textFormEvents}
-              defaultValues={textFormDefaultValues}
+              schema={selectFormSchema}
+              events={selectFormEvents}
+              defaultValues={selectFormDefaultValues}
+              dataSources={selectFormDataSources}
               onSubmit={handleSubmit}
             />
           </div>

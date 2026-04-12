@@ -1,0 +1,122 @@
+/**
+ * DynamicForm 移动端渲染引擎
+ * shadcn/ui 风格 · 基于 Ant Design V4
+ */
+
+import { Form, Button } from 'antd';
+import { get } from 'lodash-es';
+import { FormTypeRender } from './registry';
+import type { FormElement, TFormBlock, FormEvents, FormEventContext } from '../form-type';
+
+interface DynamicFormProps {
+  schema: Array<TFormBlock | FormElement>;
+  defaultValues?: Record<string, any>;
+  events?: FormEvents;
+  onSubmit: (data: Record<string, any>) => void;
+}
+
+export const DynamicForm = ({
+  schema,
+  defaultValues,
+  events,
+  onSubmit,
+}: DynamicFormProps) => {
+  const [form] = Form.useForm();
+
+  // 封装事件上下文工具
+  const eventContext: FormEventContext = {
+    form,
+    getValue: (path: string) => {
+      const allValues = form.getFieldsValue(true);
+      return get(allValues, path);
+    },
+    setValue: (path: string, value: any) => {
+      const namePath = path.includes('.') ? path.split('.') : [path];
+      form.setFieldValue(namePath, value);
+    },
+  };
+
+  /**
+   * 递归渲染节点
+   */
+  const renderNode = (node: TFormBlock | FormElement) => {
+    const Component = FormTypeRender[node.type];
+
+    // 未找到注册组件
+    if (!Component) {
+      console.warn(`[DynamicForm] 未找到类型为 "${node.type}" 的组件渲染器`);
+      return null;
+    }
+
+    // 容器组件：直接渲染并传递 renderNode 继续递归
+    if (node.type === 'formBlock') {
+      return (
+        <Component
+          key={node.name}
+          schema={node}
+          renderNode={renderNode}
+        />
+      );
+    }
+
+    // 普通输入组件
+    const elementNode = node as FormElement;
+    const namePath = elementNode.name.includes('.')
+      ? elementNode.name.split('.')
+      : [elementNode.name];
+
+    // 提取校验规则
+    const rules: any[] = elementNode.rules
+      ?.map((rule: any) => ({
+        required: rule.required,
+        message: rule.message,
+        pattern: rule.pattern,
+        min: rule.min,
+        max: rule.max,
+        len: rule.len,
+      }))
+      .filter((r: any) => r.required || r.pattern || r.min || r.max || r.len) || [];
+
+    return (
+      <Form.Item
+        key={elementNode.name}
+        name={namePath}
+        label={elementNode.title}
+        hidden={elementNode.hidden}
+        rules={rules}
+      >
+        <Component
+          schema={elementNode}
+          eventContext={eventContext}
+          events={events}
+        />
+      </Form.Item>
+    );
+  };
+
+  return (
+    <div className="mobile_dy_form">
+      <div className="dyn-form-mobile">
+        <Form
+          form={form}
+          initialValues={defaultValues}
+          onFinish={onSubmit}
+        >
+          {schema.map(renderNode)}
+
+          {/* 提交按钮区域 */}
+          <div className="form-submit-area">
+            <Form.Item>
+              <Button type="primary" htmlType="submit">
+                提交
+              </Button>
+              <Button htmlType="button" onClick={() => form.resetFields()}>
+                重置
+              </Button>
+            </Form.Item>
+          </div>
+        </Form>
+      </div>
+    </div>
+  );
+};

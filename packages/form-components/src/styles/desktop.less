@@ -1,0 +1,79 @@
+/**
+ * Desktop 皮肤样式
+ * 作用域：.desktop_dy_form
+ * 
+ * Ant Design V4 桌面端几乎使用原生样式，这里仅定义最基础的布局增强
+ */
+
+.desktop_dy_form {
+  // 表单容器基础间距
+  .ant-form {
+    max-width: 100%;
+  }
+
+  // FormBlock 区块的基础间距
+  .form-block {
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #f0f0f0;
+
+    &:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+  }
+
+  // 表单标题样式
+  .form-block-title {
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f1f1f;
+  }
+
+  // 栅格布局支持
+  .form-item-span {
+    &.span-24 {
+      width: 100%;
+    }
+
+    &.span-12 {
+      width: 50%;
+      float: left;
+      padding-right: 12px;
+    }
+
+    &.span-8 {
+      width: 33.3333%;
+      float: left;
+      padding-right: 12px;
+    }
+
+    &::after {
+      content: '';
+      display: block;
+      clear: both;
+    }
+  }
+
+  // 提交按钮区域
+  .form-submit-area {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #f0f0f0;
+    text-align: center;
+  }
+
+  // 响应式：小屏幕时所有字段占满宽度
+  @media (max-width: 768px) {
+    .form-item-span {
+      &.span-12,
+      &.span-8 {
+        width: 100%;
+        float: none;
+        padding-right: 0;
+      }
+    }
+  }
+}

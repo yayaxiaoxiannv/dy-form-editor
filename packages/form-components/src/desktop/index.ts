@@ -1,0 +1,15 @@
+/**
+ * Desktop 端表单渲染统一导出
+ */
+
+// 核心渲染引擎
+export { DynamicForm } from './DynamicForm';
+
+// 组件注册表
+export { FormTypeRender } from './registry';
+
+// 具体组件
+export { DInput } from './components/DInput';
+export { DNumberInput } from './components/DNumberInput';
+export { DTextArea } from './components/DTextArea';
+export { DFormBlock } from './components/DFormBlock';

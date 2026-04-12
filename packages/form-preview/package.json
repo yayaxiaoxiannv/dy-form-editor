@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.2.2"
+    "@dy-form/components": "workspace:*"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.0"

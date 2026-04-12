@@ -1,0 +1,202 @@
+/**
+ * Mobile 皮肤样式
+ * 作用域：.mobile_dy_form
+ * 
+ * shadcn/ui 风格：简洁、现代、移动端友好
+ * 基于 Ant Design V4 组件的样式覆盖
+ */
+
+.mobile_dy_form {
+  padding: 1rem;
+  // ============================================
+  // 基础容器
+  // ============================================
+  .dyn-form-mobile {
+    // 无背景、无 padding，让卡片容器自己控制
+  }
+
+  .ant-form {
+    background: transparent;
+  }
+
+  // ============================================
+  // FormBlock 区块 - shadcn/ui 风格
+  // ============================================
+  .form-block {
+    padding: 20px 16px;
+    border-bottom: 1px solid #f0f0f0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  // 区块标题
+  .form-block-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #18181b; // zinc-900
+
+    // 左侧装饰条
+    &::before {
+      content: '';
+      width: 3px;
+      height: 16px;
+      background: #3b82f6; // blue-500
+      border-radius: 2px;
+    }
+  }
+
+  // ============================================
+  // 表单项样式
+  // ============================================
+  .ant-form-item {
+    margin-bottom: 16px;
+
+    // 标签样式 - shadcn/ui 风格
+    .ant-form-item-label {
+      padding-bottom: 6px;
+      
+      > label {
+        font-size: 13px;
+        font-weight: 500;
+        color: #27272a; // zinc-800
+      }
+    }
+
+    // 输入框样式 - shadcn/ui 风格
+    .ant-form-item-control-input-content {
+      .ant-input,
+      .ant-input-number {
+        border: 1px solid #e4e4e7; // zinc-200
+        border-radius: 6px;
+        font-size: 14px;
+        padding: 8px 12px;
+        transition: all 0.15s ease;
+
+        &:hover {
+          border-color: #a1a1aa; // zinc-400
+        }
+
+        &:focus {
+          border-color: #3b82f6; // blue-500
+          box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+          outline: none;
+        }
+
+        &:disabled {
+          background: #f4f4f5; // zinc-100
+          cursor: not-allowed;
+        }
+      }
+
+      // 修复 allowClear 导致的边框问题
+      .ant-input-affix-wrapper {
+        border: 1px solid #e4e4e7;
+        border-radius: 6px;
+        padding: 0 12px;
+        transition: all 0.15s ease;
+
+        &:hover {
+          border-color: #a1a1aa;
+        }
+
+        &:focus {
+          border-color: #3b82f6;
+          box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+          outline: none;
+        }
+
+        .ant-input {
+          border: none;
+          padding: 8px 0;
+
+          &:focus {
+            box-shadow: none;
+          }
+        }
+      }
+
+      .ant-input-textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+    }
+
+    // 垂直布局
+    &.ant-form-item-vertical {
+      .ant-form-item-label {
+        padding-bottom: 6px;
+      }
+    }
+  }
+
+  // ============================================
+  // 按钮样式 - shadcn/ui 风格
+  // ============================================
+  .form-submit-area {
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px solid #f0f0f0;
+  }
+
+  .ant-btn-primary {
+    background: #18181b; // zinc-900
+    border-color: #18181b;
+    border-radius: 6px;
+    height: 40px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 0 16px;
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: #27272a; // zinc-800
+      border-color: #27272a;
+    }
+
+    &:active {
+      background: #18181b;
+      opacity: 0.8;
+    }
+  }
+
+  .ant-btn-default {
+    border: 1px solid #e4e4e7; // zinc-200
+    border-radius: 6px;
+    height: 40px;
+    font-size: 14px;
+    font-weight: 500;
+    background: #fff;
+    margin-left: 8px;
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: #f4f4f5; // zinc-100
+      border-color: #a1a1aa; // zinc-400
+    }
+  }
+
+  // ============================================
+  // 响应式
+  // ============================================
+  @media (max-width: 480px) {
+    .form-block {
+      padding: 16px 12px;
+    }
+
+    .ant-form-item-label > label {
+      font-size: 13px;
+    }
+
+    .ant-input,
+    .ant-input-number {
+      font-size: 14px;
+      padding: 7px 10px;
+    }
+  }
+}

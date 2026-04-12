@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Button, Modal, Input, Divider } from 'antd';
 import { SettingOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 import { observer } from '@formily/react';

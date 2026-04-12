@@ -1,0 +1,19 @@
+{
+  "name": "@dy-form/components",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc -b && vite build",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "preview": "vite preview",
+    "test": "vitest"
+  },
+  "dependencies": {
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.0",
+    "less": "^4.6.4"
+  }
+}

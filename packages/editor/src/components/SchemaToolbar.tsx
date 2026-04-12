@@ -4,7 +4,7 @@ import { useDesigner } from '@designable/react';
 import { transformToSchema, transformToTreeNode } from '@designable/formily-transformer';
 import { PreviewWidget } from './PreviewWidget';
 import { MobileOutlined, DesktopOutlined } from '@ant-design/icons';
-import { transformSchemaToDSL } from '../transformer/schema2dsl';
+import { transformTreeNodeToDSL } from '../transformer/schema2dsl';
 
 const VIEWPORT_STORAGE_KEY = 'dy-form-viewport-mode';
 
@@ -39,10 +39,9 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
     setExportVisible(true);
   };
 
-  // 核心公理 1.1：导出 DSL (AST -> Schema -> DSL)
+  // 核心公理 1.1：导出 DSL (AST -> DSL)
   const handleExportDSL = () => {
-      const formilySchema = transformToSchema(engine.getCurrentTree());
-      const businessDSL = transformSchemaToDSL(formilySchema);
+      const businessDSL = transformTreeNodeToDSL(engine.getCurrentTree());
       setDSLCode(JSON.stringify(businessDSL, null, 2));
       setExportDSLVisible(true);
   };

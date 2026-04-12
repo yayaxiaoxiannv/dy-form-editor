@@ -17,6 +17,14 @@ import {
 } from '@formily/antd';
 import { Radio as AntdRadio } from 'antd';
 import { DesktopOutlined, MobileOutlined } from '@ant-design/icons';
+import { BusinessInput } from '../materials/BusinessInput';
+import { BusinessSelect } from '../materials/BusinessSelect';
+import { BusinessRadio } from '../materials/BusinessRadio';
+import { BusinessCheckbox } from '../materials/BusinessCheckbox';
+import { BusinessDate } from '../materials/BusinessDate';
+import { BusinessDateRange } from '../materials/BusinessDateRange';
+import { BusinessTable } from '../materials/BusinessTable';
+import { FormBlock } from '../materials/FormBlock';
 
 // 建立 Schema 标识符与真实 React 组件的映射字典
 const SchemaField = createSchemaField({
@@ -33,6 +41,14 @@ const SchemaField = createSchemaField({
     DatePicker,
     TimePicker,
     Space,
+    BusinessInput,
+    BusinessSelect,
+    BusinessRadio,
+    BusinessCheckbox,
+    BusinessDate,
+    BusinessDateRange,
+    BusinessTable,
+    FormBlock,
   },
 });
 

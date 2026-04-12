@@ -34,6 +34,31 @@ describe('BusinessInput Transformation', () => {
     });
   });
 
+  it('should prioritize top-level title and use node key as name', () => {
+    const mockSchema = {
+      type: 'object',
+      properties: {
+        field_key: {
+          title: 'Top Level Title',
+          'x-component': 'BusinessInput',
+          'x-component-props': {
+            title: 'Prop Title',
+            name: 'Prop Name',
+          },
+        },
+      },
+    };
+
+    const dsl = transformSchemaToDSL(mockSchema);
+
+    expect(dsl).toHaveLength(1);
+    expect(dsl[0]).toMatchObject({
+      type: 'text',
+      name: 'field_key', // Node key should win
+      title: 'Top Level Title', // Top-level title should win
+    });
+  });
+
   it('should handle nested structures with FormBlock', () => {
       const mockSchema = {
           type: 'object',

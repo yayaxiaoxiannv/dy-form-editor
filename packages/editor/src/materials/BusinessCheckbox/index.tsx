@@ -2,7 +2,6 @@ import { createBehavior, createResource } from '@designable/core';
 import type { DnFC } from '@designable/react';
 import { Checkbox } from 'antd';
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
-// 【修复 1 核心】：引入 observer，使其能够响应 AST 树上的深层原地数组修改
 import { observer } from '@formily/react';
 import { checkboxSchema } from '../schemaFactory';
 import './styles.css';
@@ -24,7 +23,6 @@ export interface IBusinessCheckboxProps {
 /**
  * BusinessCheckbox - 复选框业务组件
  */
-// 【修复 1】：用 observer 包裹组件实体，通过 TypeScript as unknown 维持 DnFC 类型
 export const BusinessCheckbox: DnFC<IBusinessCheckboxProps> = observer((props: IBusinessCheckboxProps) => {
   const {
     title,
@@ -44,24 +42,18 @@ export const BusinessCheckbox: DnFC<IBusinessCheckboxProps> = observer((props: I
 
   if (hidden) return null;
 
-  // 【修复 2 核心】：防崩与占位。清洗 ArrayItems 产生的空对象
-  // 必须保证提供给 Antd 的每一项都有明确的 string 类型 value
   const safeDatasource = datasource.map((item, index) => {
     const safeLabel = item?.label !== undefined && item.label !== '' ? item.label : `未命名选项 ${index + 1}`;
     const safeValue = item?.value !== undefined && item.value !== '' ? item.value : `__empty_val_${index}`;
     return { label: String(safeLabel), value: String(safeValue) };
   });
 
-  // 核心机制：提取全量安全的 value 集合
   const plainOptions = safeDatasource.map((item) => item.value);
-
-  // 派生状态计算 (基于 value)
   const checkedCount = value.length;
   const totalCount = plainOptions.length;
   const indeterminate = checkedCount > 0 && checkedCount < totalCount;
   const isCheckAll = totalCount > 0 && checkedCount === totalCount;
 
-  // 全选按钮事件劫持
   const onCheckAllChange = (e: CheckboxChangeEvent) => {
     onChange?.(e.target.checked ? plainOptions : []);
   };
@@ -72,7 +64,7 @@ export const BusinessCheckbox: DnFC<IBusinessCheckboxProps> = observer((props: I
             value={value}
             onChange={(checkedValues) => onChange?.(checkedValues as string[])}
             disabled={disabled}
-            options={safeDatasource} // 【关键】：传递经过清洗的安全数据
+            options={safeDatasource}
         />
       </div>
   );
@@ -119,9 +111,8 @@ export const BusinessCheckbox: DnFC<IBusinessCheckboxProps> = observer((props: I
         )}
       </div>
   );
-}) as unknown as DnFC<IBusinessCheckboxProps>; // 保持类型兼容
+}) as unknown as DnFC<IBusinessCheckboxProps>;
 
-// Behavior 定义
 BusinessCheckbox.Behavior = createBehavior({
   name: 'BusinessCheckbox',
   selector: (node) => node.componentName === 'BusinessCheckbox',
@@ -136,7 +127,6 @@ BusinessCheckbox.Behavior = createBehavior({
   },
 });
 
-// Resource 定义
 BusinessCheckbox.Resource = createResource({
   icon: 'CheckboxGroupSource',
   title: '复选框',

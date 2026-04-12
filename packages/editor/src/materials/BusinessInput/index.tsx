@@ -25,12 +25,6 @@ export interface IBusinessInputProps {
 
 /**
  * BusinessInput - 单行文本业务组件
- * 
- * 支持在 FormBlock 中通过 span 属性配置占位栏数
- * 支持 horizontal/vertical 两种布局模式
- * 
- * PC 端：8/12/24 三种 span 值
- * 移动端：通过 CSS 媒体查询自动调整为 12 或 24
  */
 export const BusinessInput: DnFC<IBusinessInputProps> = (props) => {
   // 分离业务属性和引擎注入的属性（engineProps 包含 data-designer-node-id 等）

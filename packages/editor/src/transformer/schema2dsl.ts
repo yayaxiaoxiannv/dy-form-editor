@@ -2,85 +2,103 @@ import { COMPONENT_TO_TYPE } from './registry';
 import type { FormElement, TFormBlock } from '@dy-form/components';
 
 /**
- * 核心逻辑：将单个 Formily Schema 节点转换为对应的业务 DSL 对象
+ * 核心逻辑：直接从设计器节点（TreeNode）提取业务 DSL
  */
-function extractNodeToDSL(nodeName: string, schemaNode: any): any | null {
-  const componentName = schemaNode['x-component'];
-  
-  // 如果不是我们注册的业务组件（例如原生的 FormLayout、或者 Designable 附加的虚节点），直接忽略
+function extractTreeNodeToDSL(node: any): any | null {
+  const componentName = node.componentName;
   const dslType = COMPONENT_TO_TYPE[componentName];
+  
   if (!dslType) return null;
 
-  // Formily 中，用户在右侧面板配置的属性，最终大部分会落在 x-component-props 中
-  const componentProps = schemaNode['x-component-props'] || {};
-  // 某些 Formily 内置属性可能直接挂在 schema 顶层，例如 title
-  const title = schemaNode.title || componentProps.title || '';
-
-  // 1. 提取所有组件共用的基础属性 (对应 FormElement 接口)
+  const props = node.props || {};
+  
+  // 1. 基础属性提取 (从设计器节点的 props 中直接读取)
   const baseElement: FormElement = {
     type: dslType,
-    name: nodeName,
-    title: title,
-    span: componentProps.span || 24,
-    layout: componentProps.layout || 'vertical',
-    disabled: schemaNode['x-disabled'] || componentProps.disabled || false,
-    hidden: schemaNode['x-hidden'] || componentProps.hidden || false,
-    placeholder: componentProps.placeholder,
-    allowClear: componentProps.allowClear,
+    name: props.name || node.id,
+    title: props.title || '',
+    span: props.span || 24,
+    layout: props.layout || 'vertical',
+    disabled: props.disabled || false,
+    hidden: props.hidden || false,
+    placeholder: props.placeholder,
+    allowClear: props.allowClear,
   };
 
-  if (componentProps.classNames) {
-      baseElement.classNames = Array.isArray(componentProps.classNames) 
-        ? componentProps.classNames 
-        : componentProps.classNames.split(' ');
+  if (props.classNames) {
+      baseElement.classNames = Array.isArray(props.classNames) ? props.classNames : props.classNames.split(' ');
   }
 
-  // 2. 根据不同的 dslType，提取特定组件的独有属性
+  // 2. 根据类型提取特有属性
   switch (dslType) {
     case 'text':
       return {
         ...baseElement,
-        prefix: componentProps.prefix,
-        suffix: componentProps.suffix,
+        prefix: props.prefix,
+        suffix: props.suffix,
       };
 
     case 'formBlock':
-      // FormBlock 是一个容器，其子节点在 properties 中
+      // 容器组件：递归处理子节点
       const children: any[] = [];
-      const properties = schemaNode.properties || {};
-      for (const [childName, childSchema] of Object.entries(properties)) {
-          const childDSL = extractNodeToDSL(childName, childSchema);
+      (node.children || []).forEach((child: any) => {
+          const childDSL = extractTreeNodeToDSL(child);
           if (childDSL) {
               children.push(childDSL);
           }
-      }
+      });
       return {
           ...baseElement,
           children,
       } as TFormBlock;
 
-    // 其他组件在后续任务中完善
+    case 'select':
+    case 'radio':
+    case 'checkbox':
+      return {
+          ...baseElement,
+          mode: props.mode,
+          datasource: props.datasource,
+          $datasource: props.$datasource,
+          useCheckAll: props.useCheckAll,
+      };
+
+    case 'date':
+    case 'dateRange':
+      return {
+          ...baseElement,
+          picker: props.picker,
+          format: props.format,
+      };
+
+    case 'table':
+      return {
+          ...baseElement,
+          bordered: props.bordered,
+          canInsert: props.canInsert,
+          columns: props.columns,
+      };
+
     default:
       return baseElement;
   }
 }
 
 /**
- * 主入口：将 Designable 导出的完整 Schema 转换为业务 DSL 数组
+ * 主入口：将设计器当前树直接转换为业务 DSL 数组
  */
-export function transformSchemaToDSL(formilySchema: any): Array<TFormBlock | FormElement> {
+export function transformTreeNodeToDSL(tree: any): Array<TFormBlock | FormElement> {
   const dslList: Array<TFormBlock | FormElement> = [];
 
-  // Designable 导出的顶级结构通常包含一个 properties 对象，内部存放所有顶级节点
-  const properties = formilySchema?.properties || {};
+  // 设计器的树根通常是 'Form'，我们需要遍历它的子节点
+  const rootChildren = tree.children || [];
 
-  // 遍历所有顶层节点
-  for (const [nodeName, nodeSchema] of Object.entries(properties)) {
-    const dslElement = extractNodeToDSL(nodeName, nodeSchema);
+  rootChildren.forEach((child: any) => {
+    const dslElement = extractTreeNodeToDSL(child);
     if (dslElement) {
       dslList.push(dslElement);
     }
-  }
+  });
 
   return dslList;
 }

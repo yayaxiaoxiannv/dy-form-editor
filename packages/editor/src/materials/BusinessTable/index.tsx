@@ -26,10 +26,6 @@ export interface IBusinessTableProps {
 
 /**
  * BusinessTable - 数据表格业务组件
- *
- * 基于 Ant Design Table 实现
- * 采用非容器元素模式 (droppable: false)
- * 通过属性面板的 ArrayItems 编排列配置
  */
 export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
   const {
@@ -46,18 +42,13 @@ export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
 
   const spanClass = `grid-item-span-${span || 24}`;
 
-  // 如果 hidden 为 true，不渲染任何内容
-  if (hidden) {
-    return null;
-  }
+  if (hidden) return null;
 
-  // 将配置项中的 columns 转换为 Antd Table 需要的 columns 结构
   const antdColumns = (columns || []).map((col) => ({
     title: col.title || '未命名列',
     dataIndex: col.name,
     key: col.name,
     width: col.width,
-    // 画布中的占位渲染：告诉用户这里是什么控件
     render: () => (
       <span style={{ color: '#999' }}>
         [{col.type || 'text'} 控件]
@@ -65,8 +56,6 @@ export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
     ),
   }));
 
-  // 使用 key 强制 Table 在 columns 变化时重新渲染
-  // 使用 JSON.stringify 确保列内容（不仅仅是数量）变化时触发更新
   const tableKey = JSON.stringify(columns) + String(bordered);
 
   const renderContent = () => (
@@ -74,7 +63,7 @@ export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
       <Table
         key={tableKey}
         columns={antdColumns}
-        dataSource={[]} // 编排态无需真实数据
+        dataSource={[]}
         bordered={bordered}
         pagination={false}
         locale={{ emptyText: '表格预览数据区' }}
@@ -104,24 +93,20 @@ export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
   );
 };
 
-// Behavior 定义
 BusinessTable.Behavior = createBehavior({
   name: 'BusinessTable',
   selector: (node) => node.componentName === 'BusinessTable',
   designerProps: {
-    // 明确声明为非容器元素
     droppable: false,
     propsSchema: {
       type: 'object',
       properties: {
-        // 使用 Schema Factory 定义的 tableSchema
         ...tableSchema,
       },
     },
   },
 });
 
-// Resource 定义
 BusinessTable.Resource = createResource({
   icon: 'ArrayTableSource',
   title: '数据表格',

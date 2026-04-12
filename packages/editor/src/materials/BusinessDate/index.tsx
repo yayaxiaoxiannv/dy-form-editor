@@ -25,10 +25,6 @@ export interface IBusinessDateProps {
 
 /**
  * BusinessDate - 单日期选择业务组件
- *
- * 基于 Ant Design DatePicker 实现
- * 支持日期/月份/周/年份选择
- * 实现 string <-> moment 双向转换（阻抗失配处理）
  */
 export const BusinessDate: DnFC<IBusinessDateProps> = (props) => {
   const {
@@ -49,15 +45,9 @@ export const BusinessDate: DnFC<IBusinessDateProps> = (props) => {
 
   const spanClass = `grid-item-span-${span || 24}`;
 
-  // 如果 hidden 为 true，不渲染任何内容
-  if (hidden) {
-    return null;
-  }
+  if (hidden) return null;
 
-  // 阻抗消除：String -> Moment
   const momentValue: Moment | null = value ? moment(value, format) : null;
-
-  // 阻抗消除：Moment -> String
   const handleChange = (_date: Moment | null, dateString: string) => {
     onChange?.(dateString);
   };
@@ -81,13 +71,11 @@ export const BusinessDate: DnFC<IBusinessDateProps> = (props) => {
       className={`custom-input-wrapper ${spanClass}${classNames ? ' ' + classNames : ''}`}
     >
       {layout === 'horizontal' ? (
-        // 水平布局：标题和日期选择器并排
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
           <span style={{ width: 100, marginRight: 8, flexShrink: 0 }}>{title}</span>
           <div style={{ flex: 1 }}>{renderContent()}</div>
         </div>
       ) : (
-        // 垂直布局：标题在日期选择器上方
         <div style={{ marginBottom: 8 }}>
           <div style={{ marginBottom: 4, fontWeight: 500 }}>{title}</div>
           {renderContent()}
@@ -97,7 +85,6 @@ export const BusinessDate: DnFC<IBusinessDateProps> = (props) => {
   );
 };
 
-// Behavior 定义
 BusinessDate.Behavior = createBehavior({
   name: 'BusinessDate',
   selector: (node) => node.componentName === 'BusinessDate',
@@ -106,14 +93,12 @@ BusinessDate.Behavior = createBehavior({
     propsSchema: {
       type: 'object',
       properties: {
-        // 使用 Schema Factory 定义的 dateElementSchema
         ...dateElementSchema,
       },
     },
   },
 });
 
-// Resource 定义
 BusinessDate.Resource = createResource({
   icon: 'DatePickerSource',
   title: '日期选择',

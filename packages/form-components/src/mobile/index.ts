@@ -19,6 +19,8 @@ export { DRadio } from '../desktop/components/DRadio';
 export { DCheckbox } from '../desktop/components/DCheckbox';
 export { DDatePicker } from '../desktop/components/DDatePicker';
 export { DDateRangePicker } from '../desktop/components/DDateRangePicker';
+export { DTable } from '../desktop/components/DTable';
 
 // 移动端专用组件
 export { DMobileDateRangePicker } from './components/DMobileDateRangePicker';
+export { DMobileTable } from './components/DMobileTable';

@@ -88,11 +88,14 @@ export const DynamicForm = ({
       }
     }
 
+    // table 类型组件自己渲染 label，不需要 Form.Item 的 label
+    const showLabel = elementNode.type !== 'table';
+
     return (
       <Form.Item
         key={elementNode.name}
         name={namePath}
-        label={elementNode.title}
+        label={showLabel ? elementNode.title : null}
         hidden={elementNode.hidden}
         rules={rules}
       >
@@ -101,6 +104,7 @@ export const DynamicForm = ({
           eventContext={eventContext}
           events={events}
           dataSourceFetcher={dataSourceFetcher}
+          dataSourceFetchers={dataSources}
         />
       </Form.Item>
     );

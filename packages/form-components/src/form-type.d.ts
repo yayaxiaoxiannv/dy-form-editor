@@ -177,6 +177,7 @@ export interface TTable extends FormElement {
     columns: TTableColumn[];
     bordered?: boolean;
     canInsert?: boolean;
+    $change?: string;
 }
 
 /*

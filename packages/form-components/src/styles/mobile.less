@@ -9,6 +9,9 @@
 // 引入选项类组件的移动端皮肤
 @import './select.mobile.less';
 
+// 引入表格类组件的移动端皮肤
+@import './table.mobile.less';
+
 .mobile_dy_form {
   padding: 1rem;
   // ============================================
@@ -201,5 +204,83 @@
       font-size: 14px;
       padding: 7px 10px;
     }
+  }
+}
+
+// ============================================
+// subform 样式类（用于 DMobileTable 等组件）- 全局作用域
+// ============================================
+.subform-card {
+  padding: 16px;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.subform-field {
+  .subform-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+    padding-left: 0.75rem;
+  }
+}
+
+.subform-count {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+}
+
+.subform-delete-btn {
+  width: 2rem;
+  height: 2rem;
+  line-height: 2rem;
+  border-radius: 4px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  display: flex;
+  justify-content: center;
+  color: #f87171;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #fee2e2;
+    border-color: #fca5a5;
+  }
+}
+
+.subform-add-btn {
+  width: 100%;
+  background: #eff6ff;
+  border-radius: 6px;
+  padding: 0.875rem 1.25rem;
+  border: 2px dashed #93c5fd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #2563eb;
+  font-weight: 500;
+  font-size: 0.875rem;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: #dbeafe;
+    border-color: #60a5fa;
+  }
+
+  i {
+    font-size: 1rem;
+    color: #3b82f6;
   }
 }

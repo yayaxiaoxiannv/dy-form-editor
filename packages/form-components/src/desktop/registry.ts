@@ -12,6 +12,7 @@ import { DRadio } from './components/DRadio';
 import { DCheckbox } from './components/DCheckbox';
 import { DDatePicker } from './components/DDatePicker';
 import { DDateRangePicker } from './components/DDateRangePicker';
+import { DTable } from './components/DTable';
 
 /**
  * 表单类型渲染器注册表
@@ -28,4 +29,5 @@ export const FormTypeRender: Record<string, React.FC<any>> = {
   checkbox: DCheckbox,
   date: DDatePicker,
   dateRange: DDateRangePicker,
+  table: DTable,
 };

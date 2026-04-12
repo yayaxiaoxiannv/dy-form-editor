@@ -102,6 +102,7 @@ export const DynamicForm = ({
           eventContext={eventContext}
           events={events}
           dataSourceFetcher={dataSourceFetcher}
+          dataSourceFetchers={dataSources}
         />
       </Form.Item>
     );

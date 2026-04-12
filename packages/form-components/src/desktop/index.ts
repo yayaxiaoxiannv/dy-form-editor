@@ -18,3 +18,4 @@ export { DRadio } from './components/DRadio';
 export { DCheckbox } from './components/DCheckbox';
 export { DDatePicker } from './components/DDatePicker';
 export { DDateRangePicker } from './components/DDateRangePicker';
+export { DTable } from './components/DTable';

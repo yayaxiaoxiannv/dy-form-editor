@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { MobileDynamicForm, dateFormSchema, dateFormEvents, dateFormDefaultValues } from '@dy-form/components'
+import { MobileDynamicForm, textFormSchema, textFormEvents, textFormDefaultValues, selectFormSchema, selectFormEvents, selectFormDefaultValues, selectFormDataSources, dateFormSchema, dateFormEvents, dateFormDefaultValues, tableFormSchema, tableFormEvents, tableFormDefaultValues, tableFormDataSources } from '@dy-form/components'
 import 'antd/dist/antd.css'
 import '@dy-form/components/src/styles/mobile.less'
 
@@ -26,16 +26,57 @@ function MobilePreviewPage() {
             移动端表单预览
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Mobile 皮肤 - 日期类表单
+            Mobile 皮肤
           </p>
         </div>
 
-        {/* shadcn/ui 风格卡片 */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        {/* 文本类表单卡片 */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-6">
           {/* 卡片头部 */}
           <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50">
             <h2 className="text-sm font-medium text-gray-900">
-              日期类表单（DatePicker、DateRange）
+              文本类表单
+            </h2>
+          </div>
+
+          {/* 卡片内容 - 表单区域 */}
+          <div className="p-0">
+            <MobileDynamicForm
+              schema={textFormSchema}
+              events={textFormEvents}
+              defaultValues={textFormDefaultValues}
+              onSubmit={handleSubmit}
+            />
+          </div>
+        </div>
+
+        {/* 选择类表单卡片 */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+          {/* 卡片头部 */}
+          <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50">
+            <h2 className="text-sm font-medium text-gray-900">
+              选择类表单（Select、Radio、Checkbox）
+            </h2>
+          </div>
+
+          {/* 卡片内容 - 表单区域 */}
+          <div className="p-0">
+            <MobileDynamicForm
+              schema={selectFormSchema}
+              events={selectFormEvents}
+              defaultValues={selectFormDefaultValues}
+              dataSources={selectFormDataSources}
+              onSubmit={handleSubmit}
+            />
+          </div>
+        </div>
+
+        {/* 日期类表单卡片 */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+          {/* 卡片头部 */}
+          <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50">
+            <h2 className="text-sm font-medium text-gray-900">
+              日期类表单
             </h2>
           </div>
 
@@ -50,9 +91,30 @@ function MobilePreviewPage() {
           </div>
         </div>
 
+        {/* 表格类表单卡片 */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-6">
+          {/* 卡片头部 */}
+          <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50">
+            <h2 className="text-sm font-medium text-gray-900">
+              表格类表单（卡片布局）
+            </h2>
+          </div>
+
+          {/* 卡片内容 - 表单区域 */}
+          <div className="p-0">
+            <MobileDynamicForm
+              schema={tableFormSchema}
+              events={tableFormEvents}
+              defaultValues={tableFormDefaultValues}
+              dataSources={tableFormDataSources}
+              onSubmit={handleSubmit}
+            />
+          </div>
+        </div>
+
         {/* 提交结果展示 */}
         {submitResult && (
-          <div className="mt-6 bg-white rounded-lg border border-gray-200 p-4 shadow-sm">
+          <div className="bg-white rounded-lg border border-gray-200 p-4 shadow-sm">
             <h2 className="text-sm font-medium mb-2">提交结果</h2>
             <pre className="text-xs bg-gray-50 p-3 rounded-md overflow-auto max-h-48">
               {JSON.stringify(submitResult, null, 2)}

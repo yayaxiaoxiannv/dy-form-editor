@@ -1,0 +1,130 @@
+/**
+ * Table 移动端样式
+ * 作用域：.mobile_dy_form
+ */
+
+.mobile_dy_form {
+  .mobile-table-container {
+    width: 100%;
+
+    // 计数徽章
+    .table-count-badge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      margin-top: 8px;
+
+      .table-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1f2937;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .count-badge {
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 4px 12px;
+        border-radius: 9999px;
+      }
+    }
+
+    // 卡片容器
+    .table-card {
+      position: relative;
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      margin-bottom: 16px;
+    }
+
+    // 删除按钮
+    .table-delete-btn {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      font-size: 16px;
+      color: #9ca3af;
+      cursor: pointer;
+      transition: color 0.15s ease;
+      width: auto;
+      height: auto;
+      line-height: 1;
+
+      &:hover {
+        color: #ef4444;
+      }
+    }
+
+    // 字段容器
+    .table-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .table-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+
+      .field-label {
+        position: relative;
+        font-size: 14px;
+        font-weight: 500;
+        color: #4b5563;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding-left: 12px;
+        display: block;
+        width: 100%;
+
+        .required-mark {
+          position: absolute;
+          left: 0;
+          color: #ef4444;
+        }
+      }
+
+      .field-value {
+        width: 100%;
+      }
+    }
+
+    // 添加按钮
+    .table-add-btn {
+      width: 100%;
+      background: #eff6ff;
+      border-radius: 6px;
+      padding: 14px 20px;
+      border: 2px dashed #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #2563eb;
+      font-weight: 500;
+      font-size: 14px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+
+      &:hover {
+        background: #dbeafe;
+        border-color: #60a5fa;
+      }
+
+      i {
+        font-size: 16px;
+        color: #3b82f6;
+      }
+    }
+  }
+}

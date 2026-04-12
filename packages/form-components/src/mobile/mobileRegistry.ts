@@ -12,10 +12,11 @@ import { DRadio } from '../desktop/components/DRadio';
 import { DCheckbox } from '../desktop/components/DCheckbox';
 import { DDatePicker } from '../desktop/components/DDatePicker';
 import { DMobileDateRangePicker } from './components/DMobileDateRangePicker';
+import { DMobileTable } from './components/DMobileTable';
 
 /**
  * 表单类型渲染器注册表
- * 移动端专用：dateRange 类型使用 DMobileDateRangePicker
+ * 移动端专用：dateRange 使用 DMobileDateRangePicker，table 使用 DMobileTable
  */
 export const FormTypeRender: Record<string, React.FC<any>> = {
   // 复用 desktop 组件
@@ -27,7 +28,8 @@ export const FormTypeRender: Record<string, React.FC<any>> = {
   radio: DRadio,
   checkbox: DCheckbox,
   date: DDatePicker,
-  
+
   // 移动端专用组件
   dateRange: DMobileDateRangePicker,
+  table: DMobileTable,
 };

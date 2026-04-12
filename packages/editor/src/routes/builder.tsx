@@ -51,6 +51,9 @@ import {BusinessTable} from '../materials/BusinessTable';
 import {BusinessNumberInput} from '../materials/BusinessNumberInput';
 import {BusinessTextArea} from '../materials/BusinessTextArea';
 import {BusinessSwitch} from '../materials/BusinessSwitch';
+import {BusinessFileUpload} from '../materials/BusinessFileUpload';
+import {BusinessTime} from '../materials/BusinessTime';
+import {BusinessCustom} from '../materials/BusinessCustom';
 import {TableColumnSetter} from '../components/setters/TableColumnSetter';
 import {ColumnAdvancedSetter} from '../components/setters/ColumnAdvancedSetter';
 
@@ -102,7 +105,7 @@ export default function FormBuilder() {
                         />
                         <ResourceWidget
                             title="标准字段"
-                            sources={[BusinessInput.Resource!, BusinessSelect.Resource!, BusinessRadio.Resource!, BusinessDate.Resource!, BusinessDateRange.Resource!, BusinessCheckbox.Resource!, BusinessTable.Resource!, BusinessNumberInput.Resource!, BusinessTextArea.Resource!, BusinessSwitch.Resource!]}
+                            sources={[BusinessInput.Resource!, BusinessSelect.Resource!, BusinessRadio.Resource!, BusinessDate.Resource!, BusinessDateRange.Resource!, BusinessCheckbox.Resource!, BusinessTable.Resource!, BusinessNumberInput.Resource!, BusinessTextArea.Resource!, BusinessSwitch.Resource!, BusinessFileUpload.Resource!, BusinessTime.Resource!, BusinessCustom.Resource!]}
                         />
                     </CompositePanel.Item>
                     {/* 组件 Tab - 物料区 */}
@@ -192,6 +195,9 @@ export default function FormBuilder() {
                                     BusinessNumberInput,
                                     BusinessTextArea,
                                     BusinessSwitch,
+                                    BusinessFileUpload,
+                                    BusinessTime,
+                                    BusinessCustom,
                                 }}
                             />
                         </Viewport>

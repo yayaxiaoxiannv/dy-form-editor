@@ -28,6 +28,9 @@ import { FormBlock } from '../materials/FormBlock';
 import { BusinessNumberInput } from '../materials/BusinessNumberInput';
 import { BusinessTextArea } from '../materials/BusinessTextArea';
 import { BusinessSwitch } from '../materials/BusinessSwitch';
+import { BusinessFileUpload } from '../materials/BusinessFileUpload';
+import { BusinessTime } from '../materials/BusinessTime';
+import { BusinessCustom } from '../materials/BusinessCustom';
 
 // 建立 Schema 标识符与真实 React 组件的映射字典
 const SchemaField = createSchemaField({
@@ -55,6 +58,9 @@ const SchemaField = createSchemaField({
     BusinessNumberInput,
     BusinessTextArea,
     BusinessSwitch,
+    BusinessFileUpload,
+    BusinessTime,
+    BusinessCustom,
   },
 });
 

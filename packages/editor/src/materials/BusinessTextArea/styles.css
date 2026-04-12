@@ -1,8 +1,38 @@
+/* BusinessTextArea 包装器样式 - 在 FormBlock 网格中 */
+.form-block-grid > .custom-textarea-wrapper {
+  /* 默认 span 24（全宽） */
+  grid-column: span 24;
+  width: 100%;
+}
+
+/* PC 端不同 span 值的样式类 */
+.form-block-grid > .custom-textarea-wrapper.grid-item-span-8 {
+  grid-column: span 8;
+}
+
+.form-block-grid > .custom-textarea-wrapper.grid-item-span-12 {
+  grid-column: span 12;
+}
+
+.form-block-grid > .custom-textarea-wrapper.grid-item-span-24 {
+  grid-column: span 24;
+}
+
+/* 移动端响应式：强制调整布局 */
+@media (max-width: 768px) {
+  .form-block-grid > .custom-textarea-wrapper.grid-item-span-8,
+  .form-block-grid > .custom-textarea-wrapper.grid-item-span-12 {
+    grid-column: span 12 !important;
+  }
+
+  .form-block-grid > .custom-textarea-wrapper.grid-item-span-24 {
+    grid-column: span 24 !important;
+  }
+}
+
+/* 独立使用时的样式（不在 FormBlock 中） */
 .custom-textarea-wrapper {
-  margin-bottom: 8px;
-  padding: 8px;
-  border-radius: 4px;
-  transition: all 0.2s;
+  padding: 4px 0;
 }
 
 .custom-textarea-wrapper:hover {

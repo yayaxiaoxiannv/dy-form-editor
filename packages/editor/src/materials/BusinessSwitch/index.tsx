@@ -98,6 +98,7 @@ BusinessSwitch.Resource = createResource({
       props: {
         title: '开关',
         name: `switch_${Math.random().toString(36).substring(2, 8)}`,
+        type: 'switch',
         span: 24,
         layout: 'vertical',
       },

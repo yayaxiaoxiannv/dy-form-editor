@@ -14,6 +14,7 @@ export interface IBusinessNumberInputProps {
   value?: number | null;
   onChange?: (value: number | null) => void;
   disabled?: boolean;
+  allowClear?: boolean;
   hidden?: boolean;
   min?: number;
   max?: number;
@@ -103,7 +104,7 @@ BusinessNumberInput.Behavior = createBehavior({
 
 // Resource 定义
 BusinessNumberInput.Resource = createResource({
-  icon: 'InputSource',
+  icon: 'NumberPickerSource',
   title: '数字输入',
   elements: [
     {
@@ -111,6 +112,7 @@ BusinessNumberInput.Resource = createResource({
       props: {
         title: '数字输入',
         name: `number_${Math.random().toString(36).substring(2, 8)}`,
+        type: 'number',
         span: 24,
         layout: 'vertical',
       },

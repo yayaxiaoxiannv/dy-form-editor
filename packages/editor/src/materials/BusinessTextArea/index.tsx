@@ -103,7 +103,7 @@ BusinessTextArea.Behavior = createBehavior({
 
 // Resource 定义
 BusinessTextArea.Resource = createResource({
-  icon: 'InputSource',
+  icon: 'TextAreaSource',
   title: '多行文本',
   elements: [
     {
@@ -111,6 +111,7 @@ BusinessTextArea.Resource = createResource({
       props: {
         title: '多行文本',
         name: `textarea_${Math.random().toString(36).substring(2, 8)}`,
+        type: 'textArea',
         span: 24,
         layout: 'vertical',
         rows: 4,

@@ -12,7 +12,8 @@
     "build:preview": "pnpm --filter @dy-form/form-preview build",
     "lint": "pnpm --parallel lint",
     "preview:editor": "pnpm --filter @dy-form/editor preview",
-    "preview:preview": "pnpm --filter @dy-form/form-preview preview"
+    "preview:preview": "pnpm --filter @dy-form/form-preview preview",
+    "test": "vitest"
   },
   "dependencies": {
     "antd": "^4.24.16",

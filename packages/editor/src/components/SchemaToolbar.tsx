@@ -4,6 +4,7 @@ import { useDesigner } from '@designable/react';
 import { transformToSchema, transformToTreeNode } from '@designable/formily-transformer';
 import { PreviewWidget } from './PreviewWidget';
 import { MobileOutlined, DesktopOutlined } from '@ant-design/icons';
+import { transformSchemaToDSL } from '../transformer/schema2dsl';
 
 const VIEWPORT_STORAGE_KEY = 'dy-form-viewport-mode';
 
@@ -18,8 +19,10 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
 
   const [importVisible, setImportVisible] = useState(false);
   const [exportVisible, setExportVisible] = useState(false);
+  const [exportDSLVisible, setExportDSLVisible] = useState(false);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [schemaCode, setSchemaCode] = useState('');
+  const [dslCode, setDSLCode] = useState('');
   const [previewSchema, setPreviewSchema] = useState<{ schema?: Record<string, unknown>, form?: Record<string, unknown> } | null>(null);
 
   // 持久化视口模式
@@ -34,6 +37,14 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
     const result = transformToSchema(engine.getCurrentTree());
     setSchemaCode(JSON.stringify(result, null, 2));
     setExportVisible(true);
+  };
+
+  // 核心公理 1.1：导出 DSL (AST -> Schema -> DSL)
+  const handleExportDSL = () => {
+      const formilySchema = transformToSchema(engine.getCurrentTree());
+      const businessDSL = transformSchemaToDSL(formilySchema);
+      setDSLCode(JSON.stringify(businessDSL, null, 2));
+      setExportDSLVisible(true);
   };
 
   // 核心公理 2：复制 (AST -> Schema -> Clipboard)
@@ -96,6 +107,9 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
         <Button onClick={handleExport}>
           查看 Schema
         </Button>
+        <Button onClick={handleExportDSL}>
+          查看业务 DSL
+        </Button>
         <Button onClick={handleCopy}>
           复制代码
         </Button>
@@ -131,6 +145,22 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
       >
         <Input.TextArea
           value={schemaCode}
+          readOnly
+          rows={20}
+          style={{ fontFamily: 'monospace', backgroundColor: '#f5f5f5' }}
+        />
+      </Modal>
+
+      {/* 导出业务 DSL 查看弹窗 */}
+      <Modal
+        title="查看业务 DSL"
+        open={exportDSLVisible}
+        onOk={() => setExportDSLVisible(false)}
+        onCancel={() => setExportDSLVisible(false)}
+        width={600}
+      >
+        <Input.TextArea
+          value={dslCode}
           readOnly
           rows={20}
           style={{ fontFamily: 'monospace', backgroundColor: '#f5f5f5' }}

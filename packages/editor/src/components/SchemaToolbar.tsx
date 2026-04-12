@@ -126,14 +126,14 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
       {/* 导出业务 DSL 查看弹窗 */}
       <Modal
         title={
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>查看业务 DSL</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            查看业务 DSL
             <CopyOutlined
               onClick={handleCopyDSL}
-              style={{ cursor: 'pointer', fontSize: '16px', color: '#1890ff' }}
+              style={{ cursor: 'pointer', fontSize: '14px', color: '#1890ff', marginTop: '2px' }}
               title="复制 DSL 代码"
             />
-          </div>
+          </span>
         }
         open={exportDSLVisible}
         onOk={() => setExportDSLVisible(false)}

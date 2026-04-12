@@ -113,6 +113,15 @@ export const optionSchema = {
           optionType: 'button',
         },
       },
+      $datasource: {
+        title: '动态数据源标识',
+        type: 'string',
+        'x-decorator': 'FormItem',
+        'x-component': 'Input',
+        'x-component-props': {
+          placeholder: '请输入数据源标识，如 dict_type',
+        },
+      },
     },
   },
   // 静态数据配置分组
@@ -303,15 +312,105 @@ export const tableSchema = {
   },
   columnGroup: {
     type: 'void',
-    title: '数据列配置', // 【修复关键】：面板标题
+    title: '数据列配置',
     'x-component': 'CollapseItem',
     properties: {
       columns: {
-        // title: '列与子组件配置', (此处可以留空，因为弹窗按钮自带文字说明)
         type: 'array',
+        'x-component': 'ArrayItems',
         'x-decorator': 'FormItem',
-        // 【调用问题 5 决定的弹窗设置器】
-        'x-component': 'TableColumnSetter',
+        items: {
+          type: 'object',
+          'x-component': 'ArrayItems.Item',
+          'x-component-props': {
+            style: {
+              padding: '12px',
+              border: '1px solid #e8e8e8',
+              marginBottom: '12px',
+              borderRadius: '4px',
+              backgroundColor: '#fafafa',
+            },
+          },
+          properties: {
+            // 结构隔离层：切断 ArrayItems.Item 的默认横向布局
+            layoutWrapper: {
+              type: 'void',
+              'x-component': 'Space',
+              'x-component-props': {
+                direction: 'vertical',
+                style: { width: '100%' },
+              },
+              properties: {
+                title: {
+                  title: '列名称',
+                  type: 'string',
+                  'x-decorator': 'FormItem',
+                  'x-decorator-props': { layout: 'horizontal', labelWidth: 70, labelAlign: 'left', colon: true },
+                  'x-component': 'Input',
+                  'x-component-props': { placeholder: '列显示的标题' },
+                },
+                name: {
+                  title: '字段名',
+                  type: 'string',
+                  'x-decorator': 'FormItem',
+                  'x-decorator-props': { layout: 'horizontal', labelWidth: 70, labelAlign: 'left', colon: true },
+                  'x-component': 'Input',
+                  'x-component-props': { placeholder: '数据字段' },
+                },
+                type: {
+                  title: '控件类型',
+                  type: 'string',
+                  enum: [
+                    { label: '文本输入 (Input)', value: 'text' },
+                    { label: '下拉选择 (Select)', value: 'select' },
+                    { label: '单选框 (Radio)', value: 'radio' },
+                    { label: '复选框 (Checkbox)', value: 'checkbox' },
+                    { label: '日期选择 (Date)', value: 'date' },
+                  ],
+                  default: 'text',
+                  'x-decorator': 'FormItem',
+                  'x-decorator-props': { layout: 'horizontal', labelWidth: 70, labelAlign: 'left', colon: true },
+                  'x-component': 'Select',
+                },
+                // 【核心机制】：高级配置弹窗。存储在列配置的 advancedProps 字段下
+                advancedProps: {
+                  type: 'object',
+                  'x-component': 'ColumnAdvancedSetter', // 指向我们编写的高级设置器
+                  'x-reactions': {
+                    // 只有当同级（相对路径的上一级）的 type 字段是特定值时，才显示此配置入口
+                    dependencies: ['.type'],
+                    fulfill: {
+                      state: {
+                        visible: '{{ ["select", "radio", "checkbox"].includes($deps[0]) }}',
+                      },
+                    },
+                  },
+                },
+                // 操作按钮组
+                actions: {
+                  type: 'void',
+                  'x-component': 'Space',
+                  'x-component-props': {
+                    style: { width: '100%', justifyContent: 'flex-start', marginTop: 4 },
+                  },
+                  properties: {
+                    moveUp: { type: 'void', 'x-component': 'ArrayItems.MoveUp' },
+                    moveDown: { type: 'void', 'x-component': 'ArrayItems.MoveDown' },
+                    remove: { type: 'void', 'x-component': 'ArrayItems.Remove' },
+                  },
+                },
+              },
+            },
+          },
+        },
+        properties: {
+          add: {
+            type: 'void',
+            title: '添加新列',
+            'x-component': 'ArrayItems.Addition',
+            'x-component-props': { style: { marginBottom: 8 } },
+          },
+        },
       },
     },
   },

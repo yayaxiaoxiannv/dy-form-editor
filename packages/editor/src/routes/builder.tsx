@@ -49,6 +49,7 @@ import {BusinessDateRange} from '../materials/BusinessDateRange';
 import {BusinessCheckbox} from '../materials/BusinessCheckbox';
 import {BusinessTable} from '../materials/BusinessTable';
 import {TableColumnSetter} from '../components/setters/TableColumnSetter';
+import {ColumnAdvancedSetter} from '../components/setters/ColumnAdvancedSetter';
 
 // Antd v4 全局样式
 import 'antd/dist/antd.css';
@@ -73,8 +74,9 @@ export default function FormBuilder() {
 
     // 计算视口宽度样式
     const viewportStyle = {
-        width: viewportMode === 'mobile' ? 375 : '100%',
-        maxWidth: viewportMode === 'mobile' ? 375 : '100%',
+        margin: 'auto',
+        width: viewportMode === 'mobile' ? 500 : '100%',
+        maxWidth: viewportMode === 'mobile' ? 500 : '100%',
     };
 
     return (
@@ -193,7 +195,7 @@ export default function FormBuilder() {
                 {/* 右侧：属性配置区 */}
                 {/* @ts-expect-error - SettingsPanel accepts children */}
                 <SettingsPanel title="属性配置">
-                    <SettingsForm components={{ TableColumnSetter }}/>
+                    <SettingsForm components={{TableColumnSetter, ColumnAdvancedSetter}}/>
                 </SettingsPanel>
             </StudioPanel>
         </Designer>

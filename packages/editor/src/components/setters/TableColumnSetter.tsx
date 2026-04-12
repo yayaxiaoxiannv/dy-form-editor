@@ -252,7 +252,7 @@ export const TableColumnSetter = observer((props: { value?: IColumn[]; onChange?
           添加新列
         </Button>
         <Table
-          columns={editorColumns as any}
+          columns={editorColumns as ColumnTypes[]}
           dataSource={tempColumns.map((c, i) => ({ ...c, key: i }))}
           pagination={false}
           bordered
@@ -322,7 +322,7 @@ export const TableColumnSetter = observer((props: { value?: IColumn[]; onChange?
                 />
               ),
             },
-          ] as any}
+          ] as ColumnTypes[]}
           dataSource={tempDatasource.map((d, i) => ({ ...d, key: i }))}
           pagination={false}
           bordered

@@ -1,7 +1,8 @@
 import { createBehavior, createResource } from '@designable/core';
 import type { DnFC } from '@designable/react';
 import { Radio as AntdRadio } from 'antd';
-import { formElementSchema } from '../schemaFactory';
+import { optionSchema } from '../schemaFactory';
+import { observer } from '@formily/react';
 import './styles.css';
 
 export interface IBusinessRadioProps {
@@ -27,7 +28,7 @@ export interface IBusinessRadioProps {
  * 支持在 FormBlock 中通过 span 属性配置占位栏数
  * 支持 horizontal/vertical 两种布局模式
  */
-export const BusinessRadio: DnFC<IBusinessRadioProps> = (props) => {
+export const BusinessRadio: DnFC<IBusinessRadioProps> = observer((props: IBusinessRadioProps) => {
   const {
     title,
     span,
@@ -36,7 +37,7 @@ export const BusinessRadio: DnFC<IBusinessRadioProps> = (props) => {
     onChange,
     disabled,
     hidden,
-    datasource,
+    datasource = [],
     classNames,
     ...engineProps
   } = props;
@@ -48,12 +49,20 @@ export const BusinessRadio: DnFC<IBusinessRadioProps> = (props) => {
     return null;
   }
 
+  // 防崩与占位：清洗 ArrayItems 产生的空对象
+  // 必须保证提供给 Antd 的每一项都有明确的 string 类型 value
+  const safeDatasource = (datasource || []).map((item, index) => {
+    const safeLabel = item?.label !== undefined && item.label !== '' ? item.label : `未命名选项 ${index + 1}`;
+    const safeValue = item?.value !== undefined && item.value !== '' ? item.value : `__empty_val_${index}`;
+    return { label: String(safeLabel), value: String(safeValue) };
+  });
+
   const renderContent = () => (
     <AntdRadio.Group
       value={value}
       onChange={(e) => onChange?.(e.target.value)}
       disabled={disabled}
-      options={datasource || []}
+      options={safeDatasource}
     />
   );
 
@@ -77,86 +86,7 @@ export const BusinessRadio: DnFC<IBusinessRadioProps> = (props) => {
       )}
     </div>
   );
-};
-
-// 为 Radio 定制 schema（不需要 mode 属性）
-const radioSchema = {
-  basicGroup: {
-    type: 'void',
-    'x-component': 'Collapse.Item',
-    'x-component-props': { header: '基础设置' },
-    properties: {
-      ...formElementSchema,
-    },
-  },
-  dataGroup: {
-    type: 'void',
-    'x-component': 'Collapse.Item',
-    'x-component-props': { header: '静态数据配置' },
-    properties: {
-      datasource: {
-        type: 'array',
-        'x-component': 'ArrayItems',
-        'x-decorator': 'FormItem',
-        items: {
-          type: 'object',
-          properties: {
-            space: {
-              type: 'void',
-              'x-component': 'Space',
-              'x-component-props': {
-                align: 'center',
-                style: { width: '100%', justifyContent: 'space-between' },
-              },
-              properties: {
-                sort: {
-                  type: 'void',
-                  'x-component': 'ArrayItems.SortHandle',
-                },
-                label: {
-                  title: '显示值',
-                  type: 'string',
-                  'x-decorator': 'FormItem',
-                  'x-component': 'Input',
-                  'x-component-props': {
-                    placeholder: '标签',
-                    style: { width: 120 },
-                  },
-                },
-                value: {
-                  title: '实际值',
-                  type: 'string',
-                  'x-decorator': 'FormItem',
-                  'x-component': 'Input',
-                  'x-component-props': {
-                    placeholder: '值',
-                    style: { width: 80 },
-                  },
-                },
-                remove: {
-                  type: 'void',
-                  'x-component': 'ArrayItems.Remove',
-                },
-              },
-            },
-          },
-        },
-        properties: {
-          add: {
-            type: 'void',
-            title: '添加选项',
-            'x-component': 'ArrayItems.Addition',
-            'x-component-props': {
-              style: {
-                marginBottom: 8,
-              },
-            },
-          },
-        },
-      },
-    },
-  },
-};
+}) as unknown as DnFC<IBusinessRadioProps>;
 
 // Behavior 定义
 BusinessRadio.Behavior = createBehavior({
@@ -167,7 +97,8 @@ BusinessRadio.Behavior = createBehavior({
     propsSchema: {
       type: 'object',
       properties: {
-        ...radioSchema,
+        basicGroup: optionSchema.basicGroup,
+        dataGroup: optionSchema.dataGroup,
       },
     },
   },
@@ -185,10 +116,7 @@ BusinessRadio.Resource = createResource({
         name: `radio_${Math.random().toString(36).substring(2, 8)}`,
         span: 24,
         layout: 'vertical',
-        datasource: [
-          { label: '选项一', value: '1' },
-          { label: '选项二', value: '2' },
-        ],
+        datasource: [],
       },
     },
   ],

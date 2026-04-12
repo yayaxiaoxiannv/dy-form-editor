@@ -48,7 +48,7 @@
 - [x] 7.1 修改 `packages/editor/src/components/SchemaToolbar.tsx` 添加视口切换按钮组
 - [x] 7.2 实现切换状态管理（useState + localStorage 持久化）
 - [x] 7.3 在 builder.tsx 中根据视口状态设置 Viewport 容器宽度
-- [x] 7.4 添加 PC 端（100%）和移动端（375px）的样式类
+- [x] 7.4 添加 PC 端（100%）和移动端（500px）的样式类
 - [x] 7.5 确保切换视口时不影响拖拽和选中状态
 
 ## 8. 实现预览组件视口切换功能

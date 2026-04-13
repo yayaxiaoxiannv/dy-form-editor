@@ -35,6 +35,17 @@ export const personSelectSchema = {
           placeholder: '请输入部门编码',
         },
       },
+      $datasource: {
+        title: '动态数据源标识',
+        type: 'string',
+        'x-decorator': 'FormItem',
+        'x-component': 'Input',
+        'x-component-props': {
+          placeholder: 'GET_PERSONS (固定值)',
+          disabled: true,
+        },
+        default: 'GET_PERSONS',
+      },
     },
   },
 };

@@ -8,6 +8,7 @@ export type ExcludeTypeAndName<T> = Omit<T, 'name' | 'type'>
 
 export interface TRule {
     [name: string]: string | boolean | RegExp | number;
+
     message: string;
 }
 
@@ -106,6 +107,7 @@ export interface TRadio extends TOption {
 
 export interface TCheckbox extends TOption {
     type: 'checkbox';
+    mode: 'multiple';
     useCheckAll: boolean;
     value?: string[];
 }

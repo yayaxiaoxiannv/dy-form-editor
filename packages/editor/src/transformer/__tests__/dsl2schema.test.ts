@@ -220,6 +220,49 @@ describe('transformDSLToSchema', () => {
 
       expect(result['field_0_hobbies']['x-component']).toBe('BusinessCheckbox');
       expect(result['field_0_hobbies']['x-component-props']?.useCheckAll).toBe(true);
+      expect(result['field_0_hobbies']['x-component-props']?.datasource).toHaveLength(2);
+    });
+
+    it('应该处理复选框的完整配置（包含新增字段）', () => {
+      const dsl: TCheckbox[] = [
+        {
+          type: 'checkbox',
+          name: 'tags',
+          title: '标签',
+          span: 12,
+          layout: 'horizontal',
+          disabled: false,
+          hidden: false,
+          classNames: ['custom-class'],
+          $datasource: 'fetchTags',
+          useCheckAll: true,
+          datasource: [
+            { label: '标签 A', value: 'a' },
+            { label: '标签 B', value: 'b' },
+          ],
+        },
+      ];
+
+      const result = transformDSLToSchema(dsl);
+
+      const schema = result['field_0_tags'];
+      expect(schema['x-component']).toBe('BusinessCheckbox');
+      expect(schema['x-decorator-props']).toMatchObject({
+        span: 12,
+        layout: 'horizontal',
+        classNames: 'custom-class',
+      });
+      expect(schema['x-component-props']).toMatchObject({
+        name: 'tags',
+        title: '标签',
+        disabled: false,
+        $datasource: 'fetchTags',
+        useCheckAll: true,
+        datasource: [
+          { label: '标签 A', value: 'a' },
+          { label: '标签 B', value: 'b' },
+        ],
+      });
     });
 
     it('应该处理树选择器', () => {

@@ -285,6 +285,49 @@ describe('transformTreeNodeToDSL', () => {
       });
     });
 
+    it('应该处理 BusinessCheckbox 的完整配置（包含新增字段）', () => {
+      const tree: DesignNode = {
+        id: 'root',
+        componentName: 'Form',
+        children: [
+          {
+            id: 'node1',
+            componentName: 'BusinessCheckbox',
+            props: {
+              name: 'tags',
+              title: '标签',
+              span: 12,
+              layout: 'horizontal',
+              disabled: false,
+              hidden: false,
+              classNames: 'custom-class',
+              $datasource: 'fetchTags',
+              useCheckAll: true,
+              datasource: [
+                { label: '标签 A', value: 'a' },
+                { label: '标签 B', value: 'b' },
+              ],
+            },
+          },
+        ],
+      };
+
+      const result = transformTreeNodeToDSL(tree);
+
+      expect(result[0]).toMatchObject({
+        type: 'checkbox',
+        name: 'tags',
+        title: '标签',
+        span: 12,
+        layout: 'horizontal',
+        disabled: false,
+        hidden: false,
+        classNames: ['custom-class'],
+        $datasource: 'fetchTags',
+        useCheckAll: true,
+      });
+    });
+
     it('应该处理 BusinessTreeSelect', () => {
       const tree: DesignNode = {
         id: 'root',

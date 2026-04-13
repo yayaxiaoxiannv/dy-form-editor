@@ -28,7 +28,7 @@ export interface IBusinessTableProps {
 /**
  * BusinessTable - 数据表格业务组件
  */
-export const BusinessTable: DnFC<IBusinessTableProps> = observer((props) => {
+export const BusinessTable: DnFC<IBusinessTableProps> = observer((props: IBusinessTableProps) => {
   const {
     title,
     span,
@@ -89,7 +89,7 @@ export const BusinessTable: DnFC<IBusinessTableProps> = observer((props) => {
       {renderContent()}
     </div>
   );
-}) as unknown as DnFC<IBusinessTableProps>;
+});
 
 BusinessTable.Behavior = createBehavior({
   name: 'BusinessTable',

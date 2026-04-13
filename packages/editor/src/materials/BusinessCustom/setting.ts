@@ -79,15 +79,6 @@ export const customSchema = {
               backgroundColor: '#fafafa',
             },
           },
-          'x-component-props': {
-            style: {
-              padding: '12px',
-              border: '1px solid #e8e8e8',
-              marginBottom: '12px',
-              borderRadius: '4px',
-              backgroundColor: '#fafafa',
-            },
-          },
           properties: {
             layoutWrapper: {
               type: 'void',

@@ -20,7 +20,7 @@ import type {
 } from '@dy-form/components';
 
 // 定义设计器节点的类型
-interface DesignNode {
+export interface DesignNode {
   id: string;
   componentName: string;
   props?: Record<string, any>;
@@ -67,7 +67,7 @@ function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
         suffix: props.suffix,
       } as TInput;
 
-    case 'formBlock':
+    case 'formBlock': {
       // 容器组件：递归处理子节点
       const children: DSLElement[] = [];
       (node.children || []).forEach((child: DesignNode) => {
@@ -80,6 +80,7 @@ function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
           ...baseElement,
           children,
       } as TFormBlock;
+    }
 
     case 'number':
       return {

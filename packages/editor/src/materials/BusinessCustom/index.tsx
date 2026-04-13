@@ -29,9 +29,9 @@ export const BusinessCustom: DnFC<IBusinessCustomProps> = (props) => {
     title,
     span,
     layout,
-    value,
-    onChange,
-    disabled,
+    value, // eslint-disable-line @typescript-eslint/no-unused-vars
+    onChange, // eslint-disable-line @typescript-eslint/no-unused-vars
+    disabled, // eslint-disable-line @typescript-eslint/no-unused-vars
     hidden,
     component,
     datasource,

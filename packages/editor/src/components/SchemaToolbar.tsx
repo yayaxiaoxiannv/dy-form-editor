@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Button, Space, Modal, Input, message, Radio } from 'antd';
+import { Button, Space, Modal, Input, message, Radio, Tabs } from 'antd';
 import { useDesigner } from '@designable/react';
 import { transformToTreeNode } from '@designable/formily-transformer';
-import { MobileOutlined, DesktopOutlined, CopyOutlined } from '@ant-design/icons';
+import { MobileOutlined, DesktopOutlined, CopyOutlined, ImportOutlined } from '@ant-design/icons';
 import { transformTreeNodeToDSL } from '../transformer/schema2dsl';
+import { transformDSLToSchema } from '../transformer/dsl2schema';
 import { DynamicForm, MobileDynamicForm } from '@dy-form/components';
 import 'antd/dist/antd.css';
 import '@dy-form/components/src/styles/desktop.less';
@@ -28,6 +29,8 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
   const [previewDSL, setPreviewDSL] = useState<Array<any> | null>(null);
   // 预览弹窗内的视口模式
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
+  // 导入 DSL 的激活面板
+  const [importActiveTab, setImportActiveTab] = useState<'schema' | 'dsl'>('schema');
 
   // 持久化视口模式
   useEffect(() => {
@@ -52,19 +55,103 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
     }
   };
 
-  // 核心公理 3：导入 (JSON String -> Schema -> AST)
-  const handleImport = () => {
+  // 核心公理 3：导入 Schema (JSON String -> Schema -> AST)
+  const handleImportSchema = () => {
     try {
       const formilySchema = JSON.parse(schemaCode);
       // 将 Schema 逆向编译为 Designable 可识别的 TreeNode
       const tree = transformToTreeNode(formilySchema);
       // 全量覆盖当前引擎的 AST 树
       engine.setCurrentTree(tree);
-      message.success('导入成功');
+      message.success('Schema 导入成功');
       setImportVisible(false);
       setSchemaCode('');
-    } catch {
-      message.error('JSON 格式非法，解析失败');
+      setImportActiveTab('schema');
+    } catch (error: any) {
+      message.error(`Schema 格式非法：${error.message}`);
+    }
+  };
+
+  // 核心公理 3.1：导入 DSL (DSL JSON -> Schema -> AST)
+  const handleImportDSL = () => {
+    try {
+      const dslList = JSON.parse(dslCode);
+      if (!Array.isArray(dslList)) {
+        message.error('DSL 格式错误：必须是数组格式');
+        return;
+      }
+      // DSL → Schema → TreeNode
+      const formilySchema = transformDSLToSchema(dslList);
+
+      // 创建完整的 Formily Schema，包含 Form 根节点
+      const schemaObj: any = {
+        type: 'object',
+        properties: formilySchema
+      };
+      
+      // 使用自定义选项，让 componentName 使用 x-component 的值
+      const tree = transformToTreeNode({ schema: schemaObj }, {
+        designableFieldName: 'Field',
+        designableFormName: 'Form'
+      });
+
+      // 手动修复：将 componentName 设置为 x-component 的值，并转换 props 格式
+      const fixComponentName = (node: any) => {
+        if (node.props && node.props['x-component']) {
+          node.componentName = node.props['x-component'];
+
+          // 从 props 中提取业务组件需要的属性
+          const {
+            'x-component-props': componentProps,
+            'x-decorator-props': decoratorProps,
+            name,
+            ...restProps
+          } = node.props;
+
+          // 合并属性：业务组件期望 span, layout 等直接在 props 中
+          node.props = {
+            ...componentProps,
+            ...restProps,
+            // 保留原始 name（从 componentProps 中获取，而不是从 schema key 生成的 name）
+            name: componentProps?.name || name,
+            // 从 x-decorator-props 中提取 span 和 layout
+            span: decoratorProps?.span || componentProps?.span || 24,
+            layout: decoratorProps?.layout || componentProps?.layout || 'vertical',
+          };
+        }
+        if (node.children && node.children.length > 0) {
+          node.children.forEach(fixComponentName);
+        }
+      };
+      
+      const children = tree.children || [];
+      children.forEach(fixComponentName);
+
+      // 调试日志：检查转换后的树结构
+      console.log('[DSL Import] Fixed tree:');
+      children.forEach((child: any) => {
+        console.log('  Child:', child.componentName, child.props);
+        if (child.children && child.children.length > 0) {
+          child.children.forEach((grandchild: any) => {
+            console.log('    Grandchild:', grandchild.componentName, grandchild.props);
+          });
+        }
+      });
+
+      // 确保树有正确的结构
+      if (!tree || !children || children.length === 0) {
+        message.warning('导入的 DSL 为空或不包含有效组件');
+        return;
+      }
+
+      engine.setCurrentTree(tree);
+      message.success('DSL 导入成功');
+      setImportVisible(false);
+      setDSLCode('');
+      setImportActiveTab('schema');
+    } catch (error: any) {
+      console.error('[DSL Import] Error:', error);
+      message.error(`DSL 格式非法：${error.message}`);
     }
   };
 
@@ -94,9 +181,11 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
 
         <Button onClick={() => {
           setSchemaCode('');
+          setDSLCode('');
+          setImportActiveTab('schema');
           setImportVisible(true);
         }}>
-          导入
+          <ImportOutlined /> 导入
         </Button>
         <Button onClick={handleExportDSL}>
           查看业务 DSL
@@ -108,18 +197,54 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
 
       {/* 导入弹窗 */}
       <Modal
-        title="导入 Schema"
+        title="导入表单配置"
         open={importVisible}
-        onOk={handleImport}
-        onCancel={() => setImportVisible(false)}
+        onOk={() => {
+          if (importActiveTab === 'schema') {
+            handleImportSchema();
+          } else {
+            handleImportDSL();
+          }
+        }}
+        onCancel={() => {
+          setImportVisible(false);
+          setSchemaCode('');
+          setDSLCode('');
+          setImportActiveTab('schema');
+        }}
         destroyOnClose
       >
-        <Input.TextArea
-          value={schemaCode}
-          onChange={(e) => setSchemaCode(e.target.value)}
-          rows={15}
-          placeholder="在此粘贴标准的 Formily JSON Schema"
-          style={{ fontFamily: 'monospace' }}
+        <Tabs
+          activeKey={importActiveTab}
+          onChange={(key) => setImportActiveTab(key as 'schema' | 'dsl')}
+          items={[
+            {
+              key: 'schema',
+              label: 'Formily Schema',
+              children: (
+                <Input.TextArea
+                  value={schemaCode}
+                  onChange={(e) => setSchemaCode(e.target.value)}
+                  rows={15}
+                  placeholder="在此粘贴标准的 Formily JSON Schema"
+                  style={{ fontFamily: 'monospace' }}
+                />
+              ),
+            },
+            {
+              key: 'dsl',
+              label: '业务 DSL',
+              children: (
+                <Input.TextArea
+                  value={dslCode}
+                  onChange={(e) => setDSLCode(e.target.value)}
+                  rows={15}
+                  placeholder="在此粘贴业务 DSL 数组（从'查看业务 DSL'导出）"
+                  style={{ fontFamily: 'monospace' }}
+                />
+              ),
+            },
+          ]}
         />
       </Modal>
 

@@ -3,6 +3,7 @@ import type { DnFC } from '@designable/react';
 import { Table, Button } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { tableSchema } from './setting';
+import { observer } from '@formily/react';
 import './styles.css';
 
 export interface IBusinessTableProps {
@@ -27,7 +28,7 @@ export interface IBusinessTableProps {
 /**
  * BusinessTable - 数据表格业务组件
  */
-export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
+export const BusinessTable: DnFC<IBusinessTableProps> = observer((props) => {
   const {
     title,
     span,
@@ -59,7 +60,6 @@ export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
   const renderContent = () => (
     <div style={{ border: bordered ? '1px solid #f0f0f0' : 'none', padding: 8 }}>
       <Table
-        key={JSON.stringify(columns)}
         columns={antdColumns}
         dataSource={[]}
         bordered={bordered}
@@ -89,7 +89,7 @@ export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
       {renderContent()}
     </div>
   );
-};
+}) as unknown as DnFC<IBusinessTableProps>;
 
 BusinessTable.Behavior = createBehavior({
   name: 'BusinessTable',

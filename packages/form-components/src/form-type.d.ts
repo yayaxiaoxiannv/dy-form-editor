@@ -95,6 +95,12 @@ export interface TSelect extends TOption {
     value?: string | string[];
 }
 
+export interface TPersonSelect extends TSelect {
+    type: 'personSelect'
+    deps?: string, // 部门编码
+    $datasource: 'GET_PERSONS'
+}
+
 export interface TTreeSelect extends TOption {
     type: 'treeSelect';
     value?: string | string[];
@@ -214,7 +220,7 @@ export interface TContainer<T> {
     $valid?: string;  // 校验触发的事件名称
 }
 
-export interface TFormBlock extends TContainer<TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TCustomComponent> {
+export interface TFormBlock extends TContainer<TInput | TPersonSelect | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TCustomComponent> {
     type: 'formBlock';
 }
 

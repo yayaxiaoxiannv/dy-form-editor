@@ -5,6 +5,7 @@ export const TYPE_TO_COMPONENT: Record<string, string> = {
   number: 'BusinessNumberInput',
   textArea: 'BusinessTextArea',
   select: 'BusinessSelect',
+  personSelect: 'BusinessPersonSelect',
   treeSelect: 'BusinessTreeSelect',
   radio: 'BusinessRadio',
   checkbox: 'BusinessCheckbox',

@@ -5,6 +5,7 @@ import type {
   TInput,
   TNumberInput,
   TSelect,
+  TPersonSelect,
   TTextArea,
   TTime,
   TDate,
@@ -28,7 +29,7 @@ export interface DesignNode {
 }
 
 // 所有支持的 DSL 元素类型联合
-type DSLElement = TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TCustomComponent | TFormBlock;
+type DSLElement = TInput | TNumberInput | TSelect | TPersonSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TCustomComponent | TFormBlock;
 
 /**
  * 核心逻辑：直接从设计器节点（TreeNode）提取业务 DSL
@@ -105,6 +106,15 @@ function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
           $datasource: props.$datasource,
           useCheckAll: props.useCheckAll,
       } as TSelect | TRadio | TCheckbox;
+
+    case 'personSelect':
+      return {
+          ...baseElement,
+          type: 'personSelect',
+          mode: props.mode,
+          deps: props.deps,
+          $datasource: 'GET_PERSONS',
+      } as TPersonSelect;
 
     case 'time':
       return {

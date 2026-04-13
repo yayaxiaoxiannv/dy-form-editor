@@ -8,6 +8,7 @@ import { DNumberInput } from './components/DNumberInput';
 import { DTextArea } from './components/DTextArea';
 import { DFormBlock } from './components/DFormBlock';
 import { DSelect } from './components/DSelect';
+import { DPersonSelect } from './components/DPersonSelect';
 import { DRadio } from './components/DRadio';
 import { DCheckbox } from './components/DCheckbox';
 import { DDatePicker } from './components/DDatePicker';
@@ -25,6 +26,7 @@ export const FormTypeRender: Record<string, React.FC<any>> = {
   number: DNumberInput,
   formBlock: DFormBlock,
   select: DSelect,
+  personSelect: DPersonSelect,
   radio: DRadio,
   checkbox: DCheckbox,
   date: DDatePicker,

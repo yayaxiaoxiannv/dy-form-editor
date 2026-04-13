@@ -1,0 +1,10 @@
+.custom-input-wrapper {
+  position: relative;
+  padding: 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.custom-input-wrapper:hover {
+  background-color: #f5f5f5;
+}

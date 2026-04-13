@@ -4,6 +4,7 @@ import type {
   TInput,
   TNumberInput,
   TSelect,
+  TPersonSelect,
   TTextArea,
   TTime,
   TDate,
@@ -19,7 +20,7 @@ import type {
 } from '@dy-form/components';
 
 // 所有支持的 DSL 元素类型联合
-type DSLElement = TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TCustomComponent;
+type DSLElement = TInput | TNumberInput | TSelect | TPersonSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TCustomComponent;
 
 /**
  * Formily Schema 字段配置接口
@@ -159,6 +160,15 @@ function extractFormElement(element: DSLElement | TFormBlock): FormilyFieldSchem
       if ('useCheckAll' in el) {
         baseSchema['x-component-props']!.useCheckAll = (el as TCheckbox).useCheckAll;
       }
+      if (el.$change) baseSchema['x-component-props']!.$change = el.$change;
+      break;
+    }
+
+    case 'personSelect': {
+      const el = element as TPersonSelect;
+      if (el.mode) baseSchema['x-component-props']!.mode = el.mode;
+      if (el.deps) baseSchema['x-component-props']!.deps = el.deps;
+      baseSchema['x-component-props']!.$datasource = 'GET_PERSONS';
       if (el.$change) baseSchema['x-component-props']!.$change = el.$change;
       break;
     }

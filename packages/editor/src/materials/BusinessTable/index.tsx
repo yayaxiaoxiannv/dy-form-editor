@@ -56,12 +56,10 @@ export const BusinessTable: DnFC<IBusinessTableProps> = (props) => {
     ),
   }));
 
-  const tableKey = JSON.stringify(columns) + String(bordered);
-
   const renderContent = () => (
     <div style={{ border: bordered ? '1px solid #f0f0f0' : 'none', padding: 8 }}>
       <Table
-        key={tableKey}
+        key={JSON.stringify(columns)}
         columns={antdColumns}
         dataSource={[]}
         bordered={bordered}

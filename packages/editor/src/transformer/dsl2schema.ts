@@ -4,7 +4,6 @@ import type {
   TInput,
   TNumberInput,
   TSelect,
-  TPersonSelect,
   TTextArea,
   TTime,
   TDate,
@@ -16,11 +15,11 @@ import type {
   TCheckbox,
   TSwitch,
   TTransfer,
-  TCustomComponent,
+  TSlotComponent,
 } from '@dy-form/components';
 
 // 所有支持的 DSL 元素类型联合
-type DSLElement = TInput | TNumberInput | TSelect | TPersonSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TCustomComponent;
+type DSLElement = TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TSlotComponent;
 
 /**
  * Formily Schema 字段配置接口
@@ -164,15 +163,6 @@ function extractFormElement(element: DSLElement | TFormBlock): FormilyFieldSchem
       break;
     }
 
-    case 'personSelect': {
-      const el = element as TPersonSelect;
-      if (el.mode) baseSchema['x-component-props']!.mode = el.mode;
-      if (el.deps) baseSchema['x-component-props']!.deps = el.deps;
-      baseSchema['x-component-props']!.$datasource = 'GET_PERSONS';
-      if (el.$change) baseSchema['x-component-props']!.$change = el.$change;
-      break;
-    }
-
     case 'time': {
       const el = element as TTime;
       if (el.format) baseSchema['x-component-props']!.format = el.format;
@@ -229,13 +219,9 @@ function extractFormElement(element: DSLElement | TFormBlock): FormilyFieldSchem
       break;
     }
 
-    case 'custom': {
-      const el = element as TCustomComponent;
+    case 'slot': {
+      const el = element as TSlotComponent;
       if (el.component) baseSchema['x-component-props']!.component = el.component;
-      if (el.datasource) baseSchema['x-component-props']!.datasource = el.datasource;
-      if (el.$datasource) baseSchema['x-component-props']!.$datasource = el.$datasource;
-      if (el.$change) baseSchema['x-component-props']!.$change = el.$change;
-      if (el.$valid) baseSchema['x-component-props']!.$valid = el.$valid;
       break;
     }
   }

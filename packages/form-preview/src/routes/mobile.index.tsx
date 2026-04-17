@@ -1,7 +1,6 @@
 import {useState} from 'react'
 import {createFileRoute} from '@tanstack/react-router'
 import {
-    type CustomComponents,
     dateFormDefaultValues,
     dateFormEvents,
     dateFormSchema,
@@ -13,7 +12,9 @@ import {
     tableFormDataSources,
     tableFormDefaultValues,
     tableFormEvents,
-    tableFormSchema, TCustomComponent
+    tableFormSchema,
+    type SlotComponents,
+    type TSlotComponent
 } from '@dy-form/components'
 import 'antd/dist/antd.css'
 import '@dy-form/components/src/styles/mobile.less'
@@ -23,55 +24,53 @@ export const Route = createFileRoute('/mobile/')({
 })
 
 function MobilePreviewPage() {
-    const [submitResult, setSubmitResult] = useState<Record<string, unknown> | null>(null)
+    const [formValues, setFormValues] = useState<Record<string, unknown> | null>(null)
 
-    const handleSubmit = (data: Record<string, unknown>) => {
-        console.log('[Mobile Preview] 表单提交:', data)
-        setSubmitResult(data)
-        alert('表单提交成功！\n\n' + JSON.stringify(data, null, 2))
+    const handleChange = (data: Record<string, unknown>) => {
+        console.log('[Mobile Preview] 表单变更:', data)
+        setFormValues(data)
     }
 
-    // 自定义组件示例
-    const CustomTagComponent = ({schema}: { schema: any }) => {
-        const {title, datasource, component} = schema || {};
+    // 插槽组件示例
+    const SlotTagComponent = ({value, onChange}: { value?: any; onChange?: (val: any) => void }) => {
         return (
             <div style={{
                 padding: '12px',
                 border: '1px dashed #1890ff',
                 borderRadius: '4px',
-                backgroundColor: '#e6f7ff'
-            }}>
-                <div style={{fontWeight: 500, marginBottom: '8px'}}>{title} - {component}</div>
+                backgroundColor: '#e6f7ff',
+                cursor: 'pointer'
+            }} onClick={() => onChange?.(!value)}>
+                <div style={{fontWeight: 500, marginBottom: '8px'}}>开关标签组件</div>
                 <div style={{fontSize: '12px', color: '#666'}}>
-                    {datasource ? JSON.stringify(datasource) : '无静态数据'}
+                    当前值：{value ? '已开启' : '已关闭'}（点击切换）
                 </div>
             </div>
         );
     };
 
-    const customComponents: CustomComponents = {
-        'CustomTag': CustomTagComponent,
+    const slotComponents: SlotComponents = {
+        'SlotTag': SlotTagComponent,
     };
 
-    // 自定义组件 schema 示例
-    const customFormSchema = [
+    // 插槽组件 schema 示例
+    const slotFormSchema = [
         {
-            type: 'custom' as const,
-            name: 'custom_tag_1',
-            title: '自定义标签组件',
-            component: 'CustomTag',
+            type: 'slot' as const,
+            name: 'slot_tag_1',
+            title: '插槽组件示例',
+            component: 'SlotTag',
             span: 24,
             layout: 'vertical',
-            datasource: [{label: 'label', value: 'value'}],
-        } as TCustomComponent,
+        } as TSlotComponent,
         {
-            type: 'custom' as const,
-            name: 'custom_tag_2',
-            title: '未注册的组件（应跳过）',
+            type: 'slot' as const,
+            name: 'slot_tag_2',
+            title: '未注册的插槽（应跳过）',
             component: 'NotRegistered',
             span: 24,
             layout: 'vertical',
-        } as TCustomComponent,
+        } as TSlotComponent,
     ];
 
     return (
@@ -87,21 +86,21 @@ function MobilePreviewPage() {
                     </p>
                 </div>
 
-                {/* 自定义组件示例卡片 */}
+                {/* 插槽组件示例卡片 */}
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-6">
                     {/* 卡片头部 */}
                     <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/50">
                         <h2 className="text-sm font-medium text-gray-900">
-                            自定义组件示例
+                            插槽组件示例
                         </h2>
                     </div>
 
                     {/* 卡片内容 - 表单区域 */}
                     <div className="p-0">
                         <MobileDynamicForm
-                            schema={customFormSchema}
-                            customComponents={customComponents}
-                            onSubmit={handleSubmit}
+                            schema={slotFormSchema}
+                            slotComponents={slotComponents}
+                            onChange={handleChange}
                         />
                     </div>
 
@@ -130,7 +129,7 @@ function MobilePreviewPage() {
                         events={selectFormEvents}
                         defaultValues={selectFormDefaultValues}
                         dataSources={selectFormDataSources}
-                        onSubmit={handleSubmit}
+                        onChange={handleChange}
                     />
                 </div>
             </div>
@@ -150,7 +149,7 @@ function MobilePreviewPage() {
                         schema={dateFormSchema}
                         events={dateFormEvents}
                         defaultValues={dateFormDefaultValues}
-                        onSubmit={handleSubmit}
+                        onChange={handleChange}
                     />
                 </div>
             </div>
@@ -171,17 +170,17 @@ function MobilePreviewPage() {
                         events={tableFormEvents}
                         defaultValues={tableFormDefaultValues}
                         dataSources={tableFormDataSources}
-                        onSubmit={handleSubmit}
+                        onChange={handleChange}
                     />
                 </div>
             </div>
 
-            {/* 提交结果展示 */}
-            {submitResult && (
+            {/* 表单值实时展示 */}
+            {formValues && (
                 <div className="bg-white rounded-lg border border-gray-200 p-4 shadow-sm">
-                    <h2 className="text-sm font-medium mb-2">提交结果</h2>
+                    <h2 className="text-sm font-medium mb-2">表单当前值</h2>
                     <pre className="text-xs bg-gray-50 p-3 rounded-md overflow-auto max-h-48">
-              {JSON.stringify(submitResult, null, 2)}
+              {JSON.stringify(formValues, null, 2)}
             </pre>
                 </div>
             )}

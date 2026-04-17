@@ -30,7 +30,7 @@ import { BusinessTextArea } from '../materials/BusinessTextArea';
 import { BusinessSwitch } from '../materials/BusinessSwitch';
 import { BusinessFileUpload } from '../materials/BusinessFileUpload';
 import { BusinessTime } from '../materials/BusinessTime';
-import { BusinessCustom } from '../materials/BusinessCustom';
+import { BusinessSlot } from '../materials/BusinessSlot';
 
 // 建立 Schema 标识符与真实 React 组件的映射字典
 const SchemaField = createSchemaField({
@@ -60,7 +60,7 @@ const SchemaField = createSchemaField({
     BusinessSwitch,
     BusinessFileUpload,
     BusinessTime,
-    BusinessCustom,
+    BusinessSlot,
   },
 });
 

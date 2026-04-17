@@ -3,14 +3,15 @@
  * shadcn/ui 风格 · 基于 Ant Design V4
  */
 
-import { Form, Button } from 'antd';
+import { forwardRef, useImperativeHandle } from 'react';
+import { Form } from 'antd';
 import { get } from 'lodash-es';
 import { FormTypeRender } from './mobileRegistry';
-import type { FormElement, TFormBlock, FormEvents, FormEventContext, DataSourceFetchers, KV } from '../form-type';
+import type { FormElement, TFormBlock, FormEvents, FormEventContext, DataSourceFetchers, KV, DynamicFormRef, TSlotComponent } from '../form-type';
 
-// 自定义组件映射类型
-export interface CustomComponents {
-  [componentName: string]: React.ComponentType<any>;
+// 插槽组件映射类型：外部组件只需实现 { value, onChange } 接口
+export interface SlotComponents {
+  [componentName: string]: React.ComponentType<{ value?: any; onChange?: (val: any) => void }>;
 }
 
 interface DynamicFormProps {
@@ -18,19 +19,36 @@ interface DynamicFormProps {
   defaultValues?: Record<string, any>;
   events?: FormEvents;
   dataSources?: DataSourceFetchers;
-  customComponents?: CustomComponents;
-  onSubmit: (data: Record<string, any>) => void;
+  slotComponents?: SlotComponents;
+  onChange?: (data: Record<string, any>) => void;
 }
 
-export const DynamicForm = ({
+export const DynamicForm = forwardRef<DynamicFormRef, DynamicFormProps>(({
   schema,
   defaultValues,
   events,
   dataSources,
-  customComponents,
-  onSubmit,
-}: DynamicFormProps) => {
+  slotComponents,
+  onChange,
+}, ref) => {
   const [form] = Form.useForm();
+
+  // 向外暴露的方法
+  useImperativeHandle(ref, () => ({
+    /**
+     * 批量设置表单字段值
+     * @param values 支持扁平或嵌套对象，如 { 'a.b': 1 } 或 { a: { b: 1 } }
+     */
+    setValues(values: Record<string, any>) {
+      form.setFieldsValue(values);
+      // 触发 onChange 通知外部最新值
+      onChange?.(form.getFieldsValue(true));
+    },
+    /** 获取当前表单全量值 */
+    getValues() {
+      return form.getFieldsValue(true);
+    },
+  }), [form, onChange]);
 
   // 封装事件上下文工具
   const eventContext: FormEventContext = {
@@ -49,35 +67,45 @@ export const DynamicForm = ({
    * 递归渲染节点
    */
   const renderNode = (node: TFormBlock | FormElement) => {
-    // 处理 custom 类型组件
-    if (node.type === 'custom') {
-      const customNode = node as FormElement & { component?: string };
-      const componentName = customNode.component;
-      
-      // 从 customComponents 中查找组件
-      if (componentName && customComponents) {
-        const CustomComponent = customComponents[componentName];
-        if (CustomComponent) {
-          // 找到组件，进行渲染
+    // 处理 slot 类型组件：外部组件只需 { value, onChange }，由 Form.Item 自动注入
+    if (node.type === 'slot') {
+      const slotNode = node as TSlotComponent;
+      const componentName = slotNode.component;
+
+      if (componentName && slotComponents) {
+        const SlotComponent = slotComponents[componentName];
+        if (SlotComponent) {
           const namePath = node.name.includes('.')
             ? node.name.split('.')
             : [node.name];
-          
+
+          // 提取校验规则
+          const rules: any[] = node.rules
+            ?.map((rule: any) => ({
+              required: rule.required,
+              message: rule.message,
+              pattern: rule.pattern,
+              min: rule.min,
+              max: rule.max,
+              len: rule.len,
+            }))
+            .filter((r: any) => r.required || r.pattern || r.min || r.max || r.len) || [];
+
           return (
             <Form.Item
               key={node.name}
               name={namePath}
               label={node.title}
               hidden={node.hidden}
+              rules={rules}
             >
-              <CustomComponent schema={node} />
+              <SlotComponent />
             </Form.Item>
           );
         }
-        // 未找到组件，静默跳过（不渲染，不报错）
+        console.warn(`[DynamicForm] slotComponents 中未找到组件 "${componentName}"`);
         return null;
       }
-      // 没有传入 customComponents，静默跳过
       return null;
     }
     
@@ -155,23 +183,18 @@ export const DynamicForm = ({
         <Form
           form={form}
           initialValues={defaultValues}
-          onFinish={onSubmit}
+          layout="horizontal"
+          labelCol={{ flex: 'auto' }}
+          wrapperCol={{ flex: 1 }}
+          onValuesChange={() => {
+            onChange?.(form.getFieldsValue(true));
+          }}
         >
           {schema.map(renderNode)}
-
-          {/* 提交按钮区域 */}
-          <div className="form-submit-area">
-            <Form.Item>
-              <Button type="primary" htmlType="submit">
-                提交
-              </Button>
-              <Button htmlType="button" onClick={() => form.resetFields()}>
-                重置
-              </Button>
-            </Form.Item>
-          </div>
         </Form>
       </div>
     </div>
   );
-};
+});
+
+DynamicForm.displayName = 'DynamicForm';

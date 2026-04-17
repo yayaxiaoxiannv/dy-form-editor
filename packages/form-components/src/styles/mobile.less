@@ -58,19 +58,37 @@
   }
 
   // ============================================
-  // 表单项样式
+  // 表单项样式 - 移动端强制单列布局
   // ============================================
   .ant-form-item {
+    // 强制一行只有一个字段，忽略 span 分栏
+    width: 100% !important;
+    flex: none !important;
+    max-width: 100% !important;
     margin-bottom: 16px;
 
-    // 标签样式 - shadcn/ui 风格
+    // label 左对齐
     .ant-form-item-label {
-      padding-bottom: 6px;
-      
+      text-align: left;
+      padding-bottom: 0;
+      flex: none;
+
       > label {
         font-size: 13px;
         font-weight: 500;
         color: #27272a; // zinc-800
+        justify-content: flex-start;
+        height: auto;
+        min-height: 32px;
+        line-height: 32px;
+        white-space: nowrap;
+      }
+
+      // 必填星号紧跟在文字右侧
+      > label.ant-form-item-required::before {
+        order: 1;
+        margin-left: 2px;
+        margin-right: 0;
       }
     }
 
@@ -132,13 +150,12 @@
         min-height: 80px;
       }
     }
+  }
 
-    // 垂直布局
-    &.ant-form-item-vertical {
-      .ant-form-item-label {
-        padding-bottom: 6px;
-      }
-    }
+  // 覆盖 PC 端 Col 分栏，移动端始终单列
+  [class*='ant-col'] {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
   }
 
   // ============================================

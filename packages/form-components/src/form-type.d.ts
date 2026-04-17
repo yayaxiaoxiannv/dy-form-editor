@@ -1,4 +1,4 @@
-// 布局, 移动端取sm, pc端取lg.  8, 12, 24 分别是占1/3  1/2 100%
+// 布局, 移动端取sm, pc端取lg.  8, 16, 24 分别是占1/3  2/3 100%
 export interface Layout {
     span?: number
     layout?: 'horizontal' | 'vertical';
@@ -36,14 +36,15 @@ export interface Text extends FormElement {
     $valid?: string;  // 校验触发的事件名称
 }
 
-export interface TCustomComponent extends FormElement {
-    type: 'custom',
-    component: string;
+/**
+ * 插槽组件：引用外部封装好的自定义组件
+ * 外部组件只需实现 (props: { value: any; onChange: (val: any) => void }) => ReactNode
+ * 由 Ant Design Form.Item 自动注入 value 和 onChange，完全受控
+ */
+export interface TSlotComponent extends FormElement {
+    type: 'slot';
+    component: string; // 外部组件名称，用于从 slotComponents 映射中查找
     disabled?: boolean;
-    $change?: string; // 触发变更的事件名称
-    $valid?: string;  // 校验触发的事件名称
-    $datasource?: string;
-    datasource?: KV[];
 }
 
 // 单行文本
@@ -93,12 +94,6 @@ export interface TOption extends FormElement {
 export interface TSelect extends TOption {
     type: 'select'
     value?: string | string[];
-}
-
-export interface TPersonSelect extends TSelect {
-    type: 'personSelect'
-    deps?: string, // 部门编码
-    $datasource: 'GET_PERSONS'
 }
 
 export interface TTreeSelect extends TOption {
@@ -220,7 +215,7 @@ export interface TContainer<T> {
     $valid?: string;  // 校验触发的事件名称
 }
 
-export interface TFormBlock extends TContainer<TInput | TPersonSelect | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TCustomComponent> {
+export interface TFormBlock extends TContainer<TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TSlotComponent> {
     type: 'formBlock';
 }
 
@@ -241,5 +236,18 @@ interface DynamicFormProps {
     defaultValues?: Record<string, any>;
     events?: FormEvents;
     dataSources?: DataSourceFetchers; // 远程数据源字典
-    onSubmit: (data: Record<string, any>) => void;
+    onChange?: (data: Record<string, any>) => void;
+}
+
+/**
+ * 通过 ref 暴露给业务端的方法
+ * 使用方式：
+ *   const ref = useRef<DynamicFormRef>(null);
+ *   ref.current?.setValues({ fieldName: value });
+ */
+export interface DynamicFormRef {
+    /** 批量设置表单字段值，支持嵌套路径（如 'a.b.c'） */
+    setValues: (values: Record<string, any>) => void;
+    /** 获取当前表单全量值 */
+    getValues: () => Record<string, any>;
 }

@@ -5,7 +5,6 @@ export const TYPE_TO_COMPONENT: Record<string, string> = {
   number: 'BusinessNumberInput',
   textArea: 'BusinessTextArea',
   select: 'BusinessSelect',
-  personSelect: 'BusinessPersonSelect',
   treeSelect: 'BusinessTreeSelect',
   radio: 'BusinessRadio',
   checkbox: 'BusinessCheckbox',
@@ -16,7 +15,7 @@ export const TYPE_TO_COMPONENT: Record<string, string> = {
   table: 'BusinessTable',
   file: 'BusinessFileUpload',
   transfer: 'BusinessTransfer',
-  custom: 'BusinessCustom',
+  slot: 'BusinessSlot',
   formBlock: 'FormBlock',
 };
 

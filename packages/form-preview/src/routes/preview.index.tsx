@@ -16,8 +16,8 @@ import {
     tableFormEvents,
     tableFormDefaultValues,
     tableFormDataSources,
-    type CustomComponents,
-    type TCustomComponent
+    type SlotComponents,
+    type TSlotComponent
 } from '@dy-form/components'
 import 'antd/dist/antd.css'
 import '@dy-form/components/src/styles/desktop.less'
@@ -27,50 +27,49 @@ export const Route = createFileRoute('/preview/')({
 })
 
 function PreviewPage() {
-  const [submitResult, setSubmitResult] = useState<Record<string, unknown> | null>(null)
+  const [formValues, setFormValues] = useState<Record<string, unknown> | null>(null)
 
-  const handleSubmit = (data: Record<string, unknown>) => {
-    console.log('[Preview] 表单提交:', data)
-    setSubmitResult(data)
-    alert('表单提交成功！\n\n' + JSON.stringify(data, null, 2))
+  const handleChange = (data: Record<string, unknown>) => {
+    console.log('[Preview] 表单变更:', data)
+    setFormValues(data)
   }
 
-  // 自定义组件示例
-  const CustomTagComponent = ({ schema }: { schema: any }) => {
-    const { title, datasource, component } = schema || {};
+  // 插槽组件示例
+  const SlotTagComponent = ({ value, onChange }: { value?: any; onChange?: (val: any) => void }) => {
     return (
-      <div style={{ padding: '12px', border: '1px dashed #1890ff', borderRadius: '4px', backgroundColor: '#e6f7ff' }}>
-        <div style={{ fontWeight: 500, marginBottom: '8px' }}>{title} - {component}</div>
+      <div style={{ padding: '12px', border: '1px dashed #1890ff', borderRadius: '4px', backgroundColor: '#e6f7ff', cursor: 'pointer' }}
+        onClick={() => onChange?.(!value)}
+      >
+        <div style={{ fontWeight: 500, marginBottom: '8px' }}>开关标签组件</div>
         <div style={{ fontSize: '12px', color: '#666' }}>
-          {datasource ? JSON.stringify(datasource) : '无静态数据'}
+          当前值：{value ? '已开启' : '已关闭'}（点击切换）
         </div>
       </div>
     );
   };
 
-  const customComponents: CustomComponents = {
-    'CustomTag': CustomTagComponent,
+  const slotComponents: SlotComponents = {
+    'SlotTag': SlotTagComponent,
   };
 
-  // 自定义组件 schema 示例
-  const customFormSchema = [
+  // 插槽组件 schema 示例
+  const slotFormSchema = [
     {
-      type: 'custom' as const,
-      name: 'custom_tag_1',
-      title: '自定义标签组件',
-      component: 'CustomTag',
+      type: 'slot' as const,
+      name: 'slot_tag_1',
+      title: '插槽组件示例',
+      component: 'SlotTag',
       span: 24,
       layout: 'vertical',
-      datasource: [{ label: 'label', value: 'value2' }],
-    } as TCustomComponent,
+    } as TSlotComponent,
     {
-      type: 'custom' as const,
-      name: 'custom_tag_2',
-      title: '未注册的组件（应跳过）',
+      type: 'slot' as const,
+      name: 'slot_tag_2',
+      title: '未注册的插槽（应跳过）',
       component: 'NotRegistered',
       span: 24,
       layout: 'vertical',
-    } as TCustomComponent,
+    } as TSlotComponent,
   ];
 
   return (
@@ -79,15 +78,15 @@ function PreviewPage() {
         动态表单预览
       </h1>
 
-      {/* 自定义组件示例区域 */}
+      {/* 插槽组件示例区域 */}
       <div className="mb-12">
         <h2 className="text-xl font-semibold text-gray-700 mb-4">
-          自定义组件示例
+          插槽组件示例
         </h2>
         <DynamicForm
-          schema={customFormSchema}
-          customComponents={customComponents}
-          onSubmit={handleSubmit}
+          schema={slotFormSchema}
+          slotComponents={slotComponents}
+          onChange={handleChange}
         />
         <p className="text-sm text-gray-500 mt-2">
           说明：第一个组件正常渲染，第二个组件（NotRegistered）未注册，会被静默跳过。
@@ -100,7 +99,7 @@ function PreviewPage() {
           schema={textFormSchema}
           events={textFormEvents}
           defaultValues={textFormDefaultValues}
-          onSubmit={handleSubmit}
+          onChange={handleChange}
         />
       {/* 分隔线 */}
       <hr className="my-8 border-gray-300" />
@@ -115,7 +114,7 @@ function PreviewPage() {
           events={selectFormEvents}
           defaultValues={selectFormDefaultValues}
           dataSources={selectFormDataSources}
-          onSubmit={handleSubmit}
+          onChange={handleChange}
         />
       </div>
 
@@ -131,7 +130,7 @@ function PreviewPage() {
           schema={dateFormSchema}
           events={dateFormEvents}
           defaultValues={dateFormDefaultValues}
-          onSubmit={handleSubmit}
+          onChange={handleChange}
         />
       </div>
 
@@ -148,16 +147,16 @@ function PreviewPage() {
           events={tableFormEvents}
           defaultValues={tableFormDefaultValues}
           dataSources={tableFormDataSources}
-          onSubmit={handleSubmit}
+          onChange={handleChange}
         />
       </div>
 
-      {/* 提交结果展示 */}
-      {submitResult && (
+      {/* 表单值实时展示 */}
+      {formValues && (
         <div className="mt-8 p-4 bg-gray-50 rounded border">
-          <h2 className="font-semibold mb-2">提交结果</h2>
+          <h2 className="font-semibold mb-2">表单当前值</h2>
           <pre className="text-sm overflow-auto">
-            {JSON.stringify(submitResult, null, 2)}
+            {JSON.stringify(formValues, null, 2)}
           </pre>
         </div>
       )}

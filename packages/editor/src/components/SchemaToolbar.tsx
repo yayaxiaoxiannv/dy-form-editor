@@ -316,9 +316,8 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
             }}>
               <DynamicForm
                 schema={previewDSL}
-                onSubmit={(data) => {
-                  console.log('[Preview] 表单提交:', data);
-                  message.success('表单提交成功！');
+                onChange={(data) => {
+                  console.log('[Preview] 表单变更:', data);
                 }}
               />
             </div>
@@ -343,9 +342,8 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
               }}>
                 <MobileDynamicForm
                   schema={previewDSL}
-                  onSubmit={(data) => {
-                    console.log('[Mobile Preview] 表单提交:', data);
-                    message.success('表单提交成功！');
+                  onChange={(data) => {
+                    console.log('[Mobile Preview] 表单变更:', data);
                   }}
                 />
               </div>

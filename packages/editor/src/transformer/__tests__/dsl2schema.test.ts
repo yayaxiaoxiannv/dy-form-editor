@@ -15,7 +15,7 @@ import type {
   TTreeSelect,
   TSwitch,
   TTransfer,
-  TCustomComponent,
+  TSlotComponent,
   TFormBlock,
 } from '@dy-form/components';
 
@@ -208,6 +208,7 @@ describe('transformDSLToSchema', () => {
           type: 'checkbox',
           name: 'hobbies',
           title: '爱好',
+          mode: 'multiple',
           useCheckAll: true,
           datasource: [
             { label: '读书', value: 'reading' },
@@ -235,6 +236,7 @@ describe('transformDSLToSchema', () => {
           hidden: false,
           classNames: ['custom-class'],
           $datasource: 'fetchTags',
+          mode: 'multiple',
           useCheckAll: true,
           datasource: [
             { label: '标签 A', value: 'a' },
@@ -454,25 +456,21 @@ describe('transformDSLToSchema', () => {
       expect(result['field_0_enabled']['x-component-props']?.value).toBe(true);
     });
 
-    it('应该处理自定义组件', () => {
-      const dsl: TCustomComponent[] = [
+    it('应该处理插槽组件', () => {
+      const dsl: TSlotComponent[] = [
         {
-          type: 'custom',
+          type: 'slot',
           name: 'custom1',
           title: '自定义组件',
           component: 'MyComponent',
-          datasource: [
-            { label: '选项 1', value: 'opt1' },
-          ],
         },
       ];
 
       const result = transformDSLToSchema(dsl);
 
-      expect(result['field_0_custom1']['x-component']).toBe('BusinessCustom');
+      expect(result['field_0_custom1']['x-component']).toBe('BusinessSlot');
       expect(result['field_0_custom1']['x-component-props']).toMatchObject({
         component: 'MyComponent',
-        datasource: [{ label: '选项 1', value: 'opt1' }],
       });
     });
   });

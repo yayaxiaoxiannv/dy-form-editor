@@ -6,6 +6,7 @@ export * from './desktop';
 
 // Mobile 端渲染（不导出重复的组件，只导出 DynamicForm）
 export { DynamicForm as MobileDynamicForm } from './mobile';
+export { MobileFormDescriptions } from './mobile';
 
 // Mock 数据（不包含类型，避免重复导出）
 export {

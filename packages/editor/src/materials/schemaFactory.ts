@@ -9,6 +9,7 @@ export const layoutSchema = {
     enum: [
       { label: '8 栏 (33%)', value: 8 },
       { label: '12 栏 (50%)', value: 12 },
+      { label: '16 栏 (67%)', value: 16 },
       { label: '24 栏 (100%)', value: 24 },
     ],
     default: 24,

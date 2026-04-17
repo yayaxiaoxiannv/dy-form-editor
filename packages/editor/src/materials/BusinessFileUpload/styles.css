@@ -14,6 +14,10 @@
   grid-column: span 12;
 }
 
+.form-block-grid > .custom-file-upload-wrapper.grid-item-span-16 {
+  grid-column: span 16;
+}
+
 .form-block-grid > .custom-file-upload-wrapper.grid-item-span-24 {
   grid-column: span 24;
 }

@@ -12,6 +12,7 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@ant-design/icons": "^6.1.1",
     "lodash-es": "^4.18.1"
   },
   "devDependencies": {

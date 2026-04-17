@@ -22,6 +22,19 @@
   gap: 16px;
 }
 
+/* 栅格宽度定义 */
+.form-block-grid > .grid-item-span-8 {
+  grid-column: span 8;
+}
+
+.form-block-grid > .grid-item-span-16 {
+  grid-column: span 16;
+}
+
+.form-block-grid > .grid-item-span-24 {
+  grid-column: span 24;
+}
+
 /* 嵌套 FormBlock 样式隔离 */
 .form-block-grid .form-block-container {
   grid-column: span 24;
@@ -41,7 +54,7 @@
 
   /* 移动端子元素最大宽度为 50%（span 12）或 100%（span 24） */
   .form-block-grid > .grid-item-span-8,
-  .form-block-grid > .grid-item-span-12 {
+  .form-block-grid > .grid-item-span-16 {
     grid-column: span 12 !important;
   }
 

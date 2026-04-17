@@ -5,7 +5,10 @@
 // 核心渲染引擎
 export { DynamicForm } from './DynamicForm';
 export { DynamicForm as MobileDynamicForm } from './DynamicForm';
-export type { CustomComponents } from './DynamicForm';
+export type { SlotComponents } from './DynamicForm';
+
+// 只读预览组件
+export { MobileFormDescriptions } from './MobileFormDescriptions';
 
 // 组件注册表
 export { FormTypeRender } from './mobileRegistry';

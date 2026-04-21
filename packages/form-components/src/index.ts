@@ -1,4 +1,4 @@
-export * from './form-type.d';
+export type * from './form-type';
 export * as SchemaBuilder from './base/SchemaBuilder';
 
 // Desktop 端渲染

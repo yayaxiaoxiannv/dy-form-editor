@@ -163,6 +163,13 @@ function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
           component: props.component,
       } as TSlotComponent;
 
+    case 'custom':
+      return {
+          ...baseElement,
+          type: 'custom',
+          component: props.component,
+      } as TSlotComponent;
+
     default:
       return baseElement as DSLElement;
   }

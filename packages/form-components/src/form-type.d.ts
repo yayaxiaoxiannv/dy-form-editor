@@ -250,4 +250,8 @@ export interface DynamicFormRef {
     setValues: (values: Record<string, any>) => void;
     /** 获取当前表单全量值 */
     getValues: () => Record<string, any>;
+    /** 手动触发表单校验，校验通过 resolve(true)，失败 resolve(false) */
+    validate: () => Promise<boolean>;
+    /** 重置表单字段值和校验状态为初始值 */
+    resetFields: () => void;
 }

@@ -57,6 +57,16 @@ export const DynamicForm = forwardRef<DynamicFormRef, DynamicFormProps>(({
         getValues() {
             return form.getFieldsValue(true);
         },
+        /** 手动触发表单校验 */
+        validate() {
+            return form.validateFields()
+                .then(() => true)
+                .catch(() => false);
+        },
+        /** 重置表单字段值和校验状态 */
+        resetFields() {
+            form.resetFields();
+        },
     }), [form, onChange]);
 
     // 封装事件上下文工具

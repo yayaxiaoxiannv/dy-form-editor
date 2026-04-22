@@ -118,8 +118,8 @@ function extractFormElement(element: DSLElement | TFormBlock): FormilyFieldSchem
     case 'formBlock': {
       const formBlock = element as TFormBlock;
       const childrenSchema: Record<string, FormilyFieldSchema> = {};
-      (formBlock.children || []).forEach((child, index) => {
-        const childSchema = extractFormElement(child);
+      (formBlock.children || []).forEach((child: { name: any; }, index: any) => {
+        const childSchema = extractFormElement(child as any);
         if (Object.keys(childSchema).length > 0) {
           childrenSchema[`field_${index}_${child.name}`] = childSchema;
         }

@@ -102,6 +102,18 @@ export const DMobileTable = ({
             {schema.columns.map((column) => {
               const Component = FormTypeRender[column.type] || FormTypeRender['text'];
               const columnWithDatasource = column as any;
+
+              // 获取远程数据源 fetcher
+              // $datasource 格式：'方法名' 或 '方法名,参数1,参数2,...'
+              let dataSourceFetcher: (() => Promise<any>) | undefined;
+              if (columnWithDatasource.$datasource && dataSourceFetchers) {
+                const [fetcherKey, ...args] = (columnWithDatasource.$datasource as string).split(',').map(s => s.trim());
+                const fetcher = dataSourceFetchers[fetcherKey];
+                if (fetcher) {
+                  dataSourceFetcher = () => fetcher(...args);
+                }
+              }
+
               return (
                 <div key={column.name} className="table-field">
                   <label className="field-label">
@@ -120,7 +132,7 @@ export const DMobileTable = ({
                       onChange={(val: any) => handleCellChange(rowIndex, column.name, val)}
                       eventContext={eventContext}
                       events={events}
-                      dataSourceFetcher={dataSourceFetchers?.[columnWithDatasource.$datasource]}
+                      dataSourceFetcher={dataSourceFetcher}
                     />
                   </div>
                 </div>

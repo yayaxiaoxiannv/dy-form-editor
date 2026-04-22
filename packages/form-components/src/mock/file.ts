@@ -1,4 +1,4 @@
-import type { TFormBlock, FormEvents, DataSourceFetchers } from '../form-type';
+import type { TFormBlock, FormEvents, DataSourceFetchers, FileItem } from '../form-type';
 
 /**
  * 文件类表单 Mock 数据
@@ -87,14 +87,35 @@ export const fileFormSchema: TFormBlock[] = [
 ];
 
 export const fileFormEvents: FormEvents = {
-  ON_AVATAR_CHANGE: (val) => {
-    console.log('头像变更:', val);
+  // 回显：编辑场景，defaultValues 中有 fileCode，组件挂载时通过 $change 传给业务端
+  ON_AVATAR_FETCH: async (fileCodes: string[]) => {
+    console.log('回显 fileCodes:', fileCodes);
+    // 业务端调接口获取文件详情，组件内部维护 fileList state
+    // const details = await api.getFileDetails(fileCodes);
+    // 组件 value 存 fileCode，展示通过内部 fileList 管理
   },
-  ON_ATTACHMENTS_CHANGE: (val) => {
-    console.log('附件变更:', val);
-    if (val && val.length > 3) {
-      console.warn('附件数量较多');
+  // 上传：业务端实现上传逻辑，返回 { fileCode, name, url } 或 FileItem
+  onFileUpload: async (file: File) => {
+    console.log('上传文件:', file.name);
+    // const formData = new FormData();
+    // formData.append('file', file);
+    // const res = await fetch('/api/upload', { method: 'POST', body: formData });
+    // const data = await res.json();
+    // return data; // { fileCode: 'xxx', name: 'xxx.jpg', url: 'https://...' }
+    // Mock 返回
+    return { fileCode: 'MOCK_' + Date.now(), name: file.name, url: '' };
+  },
+  // 预览
+  onFilePreview: (fileItem: FileItem) => {
+    console.log('预览文件:', fileItem.name);
+    if (fileItem.url) {
+      window.open(fileItem.url, '_blank');
     }
+  },
+  // 删除
+  onFileRemove: async (fileItem: FileItem) => {
+    console.log('删除文件:', fileItem.fileCode);
+    // await fetch(`/api/file/${fileItem.fileCode}`, { method: 'DELETE' });
   },
 };
 

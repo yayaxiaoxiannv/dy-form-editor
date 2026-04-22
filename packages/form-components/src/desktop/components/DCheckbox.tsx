@@ -1,11 +1,12 @@
 /**
  * DCheckbox 多选框组件
  * 基于 Ant Design V4 Checkbox 组件封装
- * 支持多选、全选功能
+ * 支持多选、全选功能、远程数据源
  */
 
 import { Checkbox } from 'antd';
-import type { TCheckbox, FormEventContext, FormEvents } from '../../form-type';
+import { useEffect, useState } from 'react';
+import type { TCheckbox, FormEventContext, FormEvents, KV } from '../../form-type';
 
 interface DCheckboxProps {
   value?: any;
@@ -13,6 +14,7 @@ interface DCheckboxProps {
   schema: TCheckbox;
   eventContext?: FormEventContext;
   events?: FormEvents;
+  dataSourceFetcher?: () => Promise<KV[]>;
 }
 
 export const DCheckbox = ({
@@ -21,7 +23,23 @@ export const DCheckbox = ({
   schema,
   eventContext,
   events,
+  dataSourceFetcher,
 }: DCheckboxProps) => {
+  const [options, setOptions] = useState<KV[]>(schema.datasource || []);
+
+  // 加载远程数据源
+  useEffect(() => {
+    if (schema.$datasource && dataSourceFetcher) {
+      dataSourceFetcher()
+        .then((data) => {
+          setOptions(data);
+        })
+        .catch((error) => {
+          console.error('[DCheckbox] 加载远程数据源失败:', error);
+        });
+    }
+  }, [schema.$datasource, dataSourceFetcher]);
+
   // 确保值为数组
   const currentValue: string[] = Array.isArray(value) ? value : [];
 
@@ -38,8 +56,8 @@ export const DCheckbox = ({
     const checked = e.target.checked;
     if (checked) {
       // 全选：选择所有未禁用的选项
-      const allValues = schema.datasource
-        ?.filter((opt) => !opt.disabled)
+      const allValues = options
+        .filter((opt) => !opt.disabled)
         .map((opt) => opt.value) || [];
       onChange?.(allValues);
     } else {
@@ -49,15 +67,15 @@ export const DCheckbox = ({
   };
 
   // 检查是否所有选项都已选中（用于全选复选框状态）
-  const allChecked = schema.datasource
-    ?.filter((opt) => !opt.disabled)
+  const allChecked = options
+    .filter((opt) => !opt.disabled)
     .every((opt) => currentValue.includes(opt.value));
 
   // 检查是否有部分选项被选中（用于全选复选框的 indeterminate 状态）
   const indeterminate =
     currentValue.length > 0 &&
     !allChecked &&
-    schema.datasource?.some((opt) => !opt.disabled && currentValue.includes(opt.value));
+    options.some((opt) => !opt.disabled && currentValue.includes(opt.value));
 
   return (
     <div>
@@ -74,7 +92,7 @@ export const DCheckbox = ({
         </div>
       )}
       <Checkbox.Group value={currentValue} onChange={handleChange as any}>
-        {schema.datasource?.map((option) => (
+        {options.map((option) => (
           <Checkbox
             key={option.value}
             value={option.value}

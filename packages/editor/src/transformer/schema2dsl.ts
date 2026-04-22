@@ -168,7 +168,7 @@ function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
           ...baseElement,
           type: 'custom',
           component: props.component,
-      } as TSlotComponent;
+      } as unknown as TSlotComponent;
 
     default:
       return baseElement as DSLElement;

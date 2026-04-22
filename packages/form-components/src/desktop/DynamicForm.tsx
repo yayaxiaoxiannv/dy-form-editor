@@ -3,7 +3,7 @@
  * 基于 Ant Design V4 Form 组件
  */
 
-import {forwardRef, useImperativeHandle} from 'react';
+import {forwardRef, useImperativeHandle, useState} from 'react';
 import {Col, Form, Row} from 'antd';
 import {get} from 'lodash-es';
 import {FormTypeRender} from './registry';
@@ -13,7 +13,9 @@ import type {
     FormElement,
     FormEventContext,
     FormEvents,
+    FormSchema,
     KV,
+    SchemaPatch,
     TFormBlock,
     TSlotComponent
 } from '../form-type';
@@ -33,7 +35,7 @@ interface DynamicFormProps {
 }
 
 export const DynamicForm = forwardRef<DynamicFormRef, DynamicFormProps>(({
-                                                                             schema,
+                                                                             schema: propsSchema,
                                                                              defaultValues,
                                                                              events,
                                                                              dataSources,
@@ -41,6 +43,7 @@ export const DynamicForm = forwardRef<DynamicFormRef, DynamicFormProps>(({
                                                                              onChange,
                                                                          }, ref) => {
     const [form] = Form.useForm();
+    const [currentSchema, setCurrentSchema] = useState<FormSchema>(propsSchema);
 
     // 向外暴露的方法
     useImperativeHandle(ref, () => ({
@@ -66,6 +69,32 @@ export const DynamicForm = forwardRef<DynamicFormRef, DynamicFormProps>(({
         /** 重置表单字段值和校验状态 */
         resetFields() {
             form.resetFields();
+        },
+        /** 动态修改 Schema 中字段的配置 */
+        updateSchema(nameOrPatches: string | SchemaPatch[], field?: string, value?: any) {
+            // 统一转为 patches 数组
+            const patches: SchemaPatch[] = typeof nameOrPatches === 'string'
+                ? [{ name: nameOrPatches, field: field!, value }]
+                : nameOrPatches;
+
+            // 按 name 建 map，方便查找
+            const patchMap = new Map<string, Record<string, any>>();
+            for (const p of patches) {
+                if (!patchMap.has(p.name)) patchMap.set(p.name, {});
+                patchMap.get(p.name)![p.field] = p.value;
+            }
+
+            // 深拷贝并递归修改 schema
+            const applyPatches = (nodes: FormSchema): FormSchema =>
+                nodes.map(node => {
+                    if (node.type === 'formBlock' && "children" in node && node.children) {
+                        return { ...node, children: applyPatches(node.children) };
+                    }
+                    const overrides = patchMap.get(node.name);
+                    return overrides ? { ...node, ...overrides } : node;
+                });
+
+            setCurrentSchema(prev => applyPatches(prev));
         },
     }), [form, onChange]);
 
@@ -168,15 +197,17 @@ export const DynamicForm = forwardRef<DynamicFormRef, DynamicFormProps>(({
             .filter((r: any) => r.required || r.pattern || r.min || r.max || r.len) || [];
 
         // 处理远程数据源
+        // $datasource 格式：'方法名' 或 '方法名,参数1,参数2,...'
+        // 例如：'getData' 或 'getData,1,2'
         let dataSourceFetcher: (() => Promise<KV[]>) | undefined;
         if ('$datasource' in elementNode && elementNode.$datasource && dataSources) {
-            const fetcherKey = elementNode.$datasource as string;
-            if (dataSources[fetcherKey]) {
-                dataSourceFetcher = dataSources[fetcherKey];
+            const [fetcherKey, ...args] = (elementNode.$datasource as string).split(',').map(s => s.trim());
+            const fetcher = dataSources[fetcherKey];
+            if (fetcher) {
+                // 将参数绑定到 fetcher，子组件调用时无需关心参数
+                dataSourceFetcher = () => fetcher(...args);
             }
         }
-
-        console.log('elementNode',elementNode)
 
         return (
             <Col key={elementNode.name} span={elementNode.span ?? 24}>
@@ -208,7 +239,7 @@ export const DynamicForm = forwardRef<DynamicFormRef, DynamicFormProps>(({
                 }}
             >
                 <Row gutter={[10, 12]}>
-                    {schema.map(renderNode)}
+                    {currentSchema.map(renderNode)}
                 </Row>
             </Form>
         </div>

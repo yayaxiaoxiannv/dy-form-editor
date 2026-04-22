@@ -13,14 +13,14 @@ import { DCheckbox } from '../desktop/components/DCheckbox';
 import { DDatePicker } from '../desktop/components/DDatePicker';
 import { DSwitch } from '../desktop/components/DSwitch';
 import { DTimePicker } from '../desktop/components/DTimePicker';
-import { DFileUpload } from '../desktop/components/DFileUpload';
 import { DMobileDateRangePicker } from './components/DMobileDateRangePicker';
 import { DMobileTable } from './components/DMobileTable';
+import { DMobileFileUpload } from './components/DMobileFileUpload';
 
 /**
  * 表单类型渲染器注册表
- * 移动端专用：dateRange 使用 DMobileDateRangePicker，table 使用 DMobileTable
- * 其他组件（switch/time/file）与桌面端共用
+ * 移动端专用：dateRange 使用 DMobileDateRangePicker，table 使用 DMobileTable，file 使用 DMobileFileUpload
+ * 其他组件（switch/time 等）与桌面端共用
  */
 export const FormTypeRender: Record<string, React.FC<any>> = {
   // 复用 desktop 组件
@@ -34,8 +34,8 @@ export const FormTypeRender: Record<string, React.FC<any>> = {
   date: DDatePicker,
   switch: DSwitch,
   time: DTimePicker,
-  file: DFileUpload,
   // 移动端专用组件
+  file: DMobileFileUpload,
   dateRange: DMobileDateRangePicker,
   table: DMobileTable,
 };

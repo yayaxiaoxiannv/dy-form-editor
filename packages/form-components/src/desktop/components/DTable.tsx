@@ -85,10 +85,15 @@ export const DTable = ({
     };
 
     // 获取远程数据源 fetcher
+    // $datasource 格式：'方法名' 或 '方法名,参数1,参数2,...'
     let dataSourceFetcher: (() => Promise<any>) | undefined;
     const columnWithDatasource = column as any;
-    if (columnWithDatasource.$datasource && dataSourceFetchers?.[columnWithDatasource.$datasource]) {
-      dataSourceFetcher = dataSourceFetchers[columnWithDatasource.$datasource];
+    if (columnWithDatasource.$datasource && dataSourceFetchers) {
+      const [fetcherKey, ...args] = (columnWithDatasource.$datasource as string).split(',').map(s => s.trim());
+      const fetcher = dataSourceFetchers[fetcherKey];
+      if (fetcher) {
+        dataSourceFetcher = () => fetcher(...args);
+      }
     }
 
     return (

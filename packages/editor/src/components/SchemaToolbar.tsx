@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button, Space, Modal, Input, message, Radio, Tabs } from 'antd';
 import { useDesigner } from '@designable/react';
 import { transformToTreeNode } from '@designable/formily-transformer';
-import { MobileOutlined, DesktopOutlined, CopyOutlined, ImportOutlined } from '@ant-design/icons';
+import { MobileOutlined, DesktopOutlined, CopyOutlined, ImportOutlined, EyeOutlined } from '@ant-design/icons';
 import { transformTreeNodeToDSL } from '../transformer/schema2dsl';
 import { transformDSLToSchema } from '../transformer/dsl2schema';
-import { DynamicForm, MobileDynamicForm } from '@dy-form/components';
+import { DynamicForm, MobileDynamicForm, FormDescriptions } from '@dy-form/components';
 import 'antd/dist/antd.css';
 import '@dy-form/components/src/styles/desktop.less';
 import '@dy-form/components/src/styles/mobile.less';
@@ -29,6 +29,10 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
   const [previewDSL, setPreviewDSL] = useState<Array<any> | null>(null);
   // 预览弹窗内的视口模式
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
+  // 预览模式：表单填写 / 只读描述
+  const [previewType, setPreviewType] = useState<'form' | 'description'>('form');
+  // 记录表单填写的数据，供 FormDescriptions 使用
+  const formValuesRef = useRef<Record<string, any>>({});
   // 导入 DSL 的激活面板
   const [importActiveTab, setImportActiveTab] = useState<'schema' | 'dsl'>('schema');
 
@@ -159,6 +163,8 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
   const handlePreview = () => {
     const dsl = transformTreeNodeToDSL(engine.getCurrentTree());
     setPreviewDSL(dsl);
+    setPreviewType('form');
+    formValuesRef.current = {};
     setPreviewVisible(true);
   };
 
@@ -280,6 +286,8 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
         onCancel={() => {
           setPreviewVisible(false);
           setPreviewMode('desktop');
+          setPreviewType('form');
+          formValuesRef.current = {};
         }}
         width={1200}
         footer={null}
@@ -291,8 +299,9 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
           display: 'flex',
           flexDirection: 'column'
         }}>
-          {/* 视口切换按钮组 */}
-          <div style={{ marginBottom: 16, textAlign: 'right' }}>
+          {/* 预览控制栏 */}
+          <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            {/* 视口切换 */}
             <Radio.Group
               value={previewMode}
               onChange={(e) => setPreviewMode(e.target.value)}
@@ -305,10 +314,41 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
                 <MobileOutlined /> 移动端
               </Radio.Button>
             </Radio.Group>
+
+            {/* 预览类型切换 */}
+            <Radio.Group
+              value={previewType}
+              onChange={(e) => setPreviewType(e.target.value)}
+              size="small"
+            >
+              <Radio.Button value="form">表单填写</Radio.Button>
+              <Radio.Button value="description">
+                <EyeOutlined /> 只读预览
+              </Radio.Button>
+            </Radio.Group>
           </div>
 
-          {/* PC 端预览 */}
-          {previewMode === 'desktop' && previewDSL && (
+          {/* 只读预览模式 */}
+          {previewType === 'description' && previewDSL && (
+            <div style={{
+              width: '100%',
+              margin: '0 auto',
+              padding: previewMode === 'mobile' ? '16px' : 0,
+              backgroundColor: previewMode === 'mobile' ? '#f5f5f5' : undefined,
+              borderRadius: previewMode === 'mobile' ? '8px' : undefined,
+              maxWidth: previewMode === 'mobile' ? '448px' : undefined,
+            }}>
+              <FormDescriptions
+                schema={previewDSL}
+                values={formValuesRef.current}
+                column={previewMode === 'mobile' ? 1 : 3}
+                bordered
+              />
+            </div>
+          )}
+
+          {/* 表单填写模式 - PC 端 */}
+          {previewType === 'form' && previewMode === 'desktop' && previewDSL && (
             <div style={{
               width: '100%',
               maxWidth: '100%',
@@ -318,13 +358,14 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
                 schema={previewDSL}
                 onChange={(data) => {
                   console.log('[Preview] 表单变更:', data);
+                  formValuesRef.current = data;
                 }}
               />
             </div>
           )}
 
-          {/* 移动端预览 */}
-          {previewMode === 'mobile' && previewDSL && (
+          {/* 表单填写模式 - 移动端 */}
+          {previewType === 'form' && previewMode === 'mobile' && previewDSL && (
             <div style={{
               width: '100%',
               maxWidth: '448px',
@@ -344,6 +385,7 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
                   schema={previewDSL}
                   onChange={(data) => {
                     console.log('[Mobile Preview] 表单变更:', data);
+                    formValuesRef.current = data;
                   }}
                 />
               </div>

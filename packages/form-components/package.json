@@ -3,12 +3,12 @@
   "version": "0.0.0",
   "type": "module",
   "source": "src/index.ts",
-  "main": "dist/index.js",
-  "module": "dist/index.js",
+  "main": "src/index.js",
+  "module": "src/index.js",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
+      "import": "./src/index.js",
       "types": "./dist/index.d.ts"
     },
     "./src/styles/*": "./src/styles/*",
@@ -16,7 +16,7 @@
   },
   "files": [
     "dist",
-    "src/styles"
+    "src"
   ],
   "scripts": {
     "dev": "vite --port 5173",

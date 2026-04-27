@@ -4,12 +4,14 @@
  */
 
 import { Descriptions, Table, Tag } from 'antd';
+import { FileOutlined } from '@ant-design/icons';
 import type {
   TFormBlock,
   FormElement,
   TTable,
   TTableColumn,
   TOption,
+  KV,
 } from '../form-type';
 
 interface FormDescriptionsProps {
@@ -21,30 +23,40 @@ interface FormDescriptionsProps {
   column?: number;
   /** bordered 模式，默认 true */
   bordered?: boolean;
-  /** 全局数据源映射（用于将 value 翻译为 label） */
-  dataSources?: Record<string, Array<{ label: string; value: string }>>;
+  /**
+   * 全局数据源映射（用于 $datasource 远程数据源的 value → label 翻译）
+   * key 为 $datasource 中的方法名，value 为该数据源的选项列表
+   */
+  dataSources?: Record<string, KV[]>;
+  /**
+   * 文件详情映射（用于 fileCode → 文件名/URL 的回显）
+   * key 为 fileCode，value 为 FileItem
+   */
+  fileMap?: Record<string, { name: string; url?: string }>;
 }
 
 /**
  * 将选项值翻译为可读 label
- * 支持单值和多值（数组）
+ * 优先从本地 datasource 查找，其次从全局 dataSources 查找
  */
 function resolveLabel(
   rawValue: any,
-  element: FormElement
+  element: FormElement,
+  globalDataSources?: Record<string, KV[]>,
 ): React.ReactNode {
   if (rawValue === undefined || rawValue === null || rawValue === '') {
     return '-';
   }
 
   const optionElement = element as TOption;
-  const datasource = optionElement.datasource;
+  const localDatasource = optionElement.datasource;
 
-  if (Array.isArray(rawValue)) {
-    // 多选：checkbox / select multiple
-    if (datasource) {
+  // 多选：checkbox / select multiple
+  if (Array.isArray(rawValue) && element.type !== 'dateRange') {
+    const ds = localDatasource || resolveGlobalDatasource(optionElement.$datasource, globalDataSources);
+    if (ds) {
       const labels = rawValue.map((v: string) => {
-        const item = datasource.find((d) => d.value === v);
+        const item = ds.find((d) => d.value === v);
         return item?.label || v;
       });
       return labels.map((l: string) => <Tag key={l}>{l}</Tag>);
@@ -57,10 +69,17 @@ function resolveLabel(
     return rawValue ? '是' : '否';
   }
 
-  // 选项类型：从 datasource 中翻译
-  if (datasource) {
-    const item = datasource.find((d) => d.value === rawValue);
+  // 选项类型：从 datasource 中翻译（本地优先，远程兜底）
+  if (localDatasource) {
+    const item = localDatasource.find((d) => d.value === rawValue);
     return item?.label || String(rawValue);
+  }
+  if (optionElement.$datasource && globalDataSources) {
+    const remoteDs = globalDataSources[optionElement.$datasource.split(',')[0]];
+    if (remoteDs) {
+      const item = remoteDs.find((d) => d.value === rawValue);
+      return item?.label || String(rawValue);
+    }
   }
 
   // 日期范围类型
@@ -80,6 +99,18 @@ function resolveLabel(
 }
 
 /**
+ * 从全局数据源映射中解析 $datasource 对应的选项列表
+ */
+function resolveGlobalDatasource(
+  $datasource: string | undefined,
+  globalDataSources?: Record<string, KV[]>,
+): KV[] | undefined {
+  if (!$datasource || !globalDataSources) return undefined;
+  const methodName = $datasource.split(',')[0];
+  return globalDataSources[methodName];
+}
+
+/**
  * 格式化日期/时间为可读字符串
  */
 function formatDate(value: any): string {
@@ -90,9 +121,46 @@ function formatDate(value: any): string {
 }
 
 /**
+ * 渲染文件类型值（fileCode → 文件名/链接）
+ */
+function renderFileValue(
+  rawValue: string | string[] | undefined,
+  fileMap?: Record<string, { name: string; url?: string }>,
+): React.ReactNode {
+  if (!rawValue) return '-';
+
+  const codes: string[] = Array.isArray(rawValue) ? rawValue : [rawValue];
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {codes.map((code) => {
+        const fileInfo = fileMap?.[code];
+        const name = fileInfo?.name || code;
+        const url = fileInfo?.url;
+
+        return (
+          <span key={code} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <FileOutlined />
+            {url ? (
+              <a href={url} target="_blank" rel="noopener noreferrer">{name}</a>
+            ) : (
+              <span>{name}</span>
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
  * 渲染表格类型数据（用 Table 展示）
  */
-function renderTableValue(element: TTable, rawValue: Record<string, any>[] | undefined): React.ReactNode {
+function renderTableValue(
+  element: TTable,
+  rawValue: Record<string, any>[] | undefined,
+  globalDataSources?: Record<string, KV[]>,
+): React.ReactNode {
   if (!Array.isArray(rawValue) || rawValue.length === 0) {
     return '-';
   }
@@ -105,11 +173,19 @@ function renderTableValue(element: TTable, rawValue: Record<string, any>[] | und
     render: (_: any, record: Record<string, any>) => {
       const val = record[col.name];
       if (val === undefined || val === null || val === '') return '-';
-      // 尝试从 datasource 翻译
+      // 本地 datasource 翻译
       const optionCol = col as TTableColumn & TOption;
       if (optionCol.datasource) {
         const item = optionCol.datasource.find((d) => d.value === val);
         return item?.label || String(val);
+      }
+      // 远程 $datasource 翻译
+      if (optionCol.$datasource && globalDataSources) {
+        const remoteDs = globalDataSources[optionCol.$datasource.split(',')[0]];
+        if (remoteDs) {
+          const item = remoteDs.find((d) => d.value === val);
+          return item?.label || String(val);
+        }
       }
       if (typeof val === 'boolean') return val ? '是' : '否';
       if (Array.isArray(val)) return val.join('、');
@@ -138,6 +214,8 @@ export function FormDescriptions({
   values = {},
   column = 3,
   bordered = true,
+  dataSources,
+  fileMap,
 }: FormDescriptionsProps) {
   // 分离 formBlock 和普通字段
   const sections: Array<{
@@ -158,13 +236,24 @@ export function FormDescriptions({
         const element = child as FormElement;
         const rawValue = values[element.name];
 
+        // 文件类型：显示文件名/链接
+        if (element.type === 'file') {
+          blockItems.push({
+            key: element.name,
+            label: element.title,
+            children: renderFileValue(rawValue, fileMap),
+            span: 3,
+          });
+          continue;
+        }
+
         // 表格类型特殊处理
         if (element.type === 'table') {
           blockItems.push({
             key: element.name,
             label: element.title,
-            children: renderTableValue(element as TTable, rawValue),
-            span: 3, // 表格占满整行
+            children: renderTableValue(element as TTable, rawValue, dataSources),
+            span: 3,
           });
           continue;
         }
@@ -177,7 +266,7 @@ export function FormDescriptions({
         blockItems.push({
           key: element.name,
           label: element.title,
-          children: resolveLabel(rawValue, element),
+          children: resolveLabel(rawValue, element, dataSources),
           span: descSpan,
         });
       }
@@ -188,12 +277,23 @@ export function FormDescriptions({
       if (element.hidden) continue;
       const rawValue = values[element.name];
 
+      // 文件类型
+      if (element.type === 'file') {
+        topLevelItems.push({
+          key: element.name,
+          label: element.title,
+          children: renderFileValue(rawValue, fileMap),
+          span: 3,
+        });
+        continue;
+      }
+
       // 表格类型特殊处理
       if (element.type === 'table') {
         topLevelItems.push({
           key: element.name,
           label: element.title,
-          children: renderTableValue(element as TTable, rawValue),
+          children: renderTableValue(element as TTable, rawValue, dataSources),
           span: 3,
         });
         continue;
@@ -207,7 +307,7 @@ export function FormDescriptions({
       topLevelItems.push({
         key: element.name,
         label: element.title,
-        children: resolveLabel(rawValue, element),
+        children: resolveLabel(rawValue, element, dataSources),
         span: descSpan,
       });
     }

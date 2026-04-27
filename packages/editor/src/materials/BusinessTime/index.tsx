@@ -118,7 +118,7 @@ BusinessTime.Resource = createResource({
         title: '时间选择',
         name: `time_${Math.random().toString(36).substring(2, 8)}`,
         type: 'time',
-        span: 24,
+        span: 8,
         layout: 'vertical',
         format: 'HH:mm:ss',
         allowClear: true,

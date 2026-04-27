@@ -113,7 +113,7 @@ BusinessNumberInput.Resource = createResource({
         title: '数字输入',
         name: `number_${Math.random().toString(36).substring(2, 8)}`,
         type: 'number',
-        span: 24,
+        span: 8,
         layout: 'vertical',
       },
     },

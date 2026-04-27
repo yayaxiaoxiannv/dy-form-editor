@@ -121,7 +121,7 @@ BusinessDateRange.Resource = createResource({
       props: {
         title: '日期范围',
         name: `daterange_${Math.random().toString(36).substring(2, 8)}`,
-        span: 24,
+        span: 8,
         layout: 'vertical',
         picker: 'date',
         format: 'YYYY-MM-DD',

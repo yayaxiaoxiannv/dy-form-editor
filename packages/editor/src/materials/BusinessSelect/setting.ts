@@ -1,4 +1,4 @@
-import { optionSchema } from '../schemaFactory';
+import { optionSchema, validateSchema } from '../schemaFactory';
 
 /**
  * BusinessSelect 配置 schema
@@ -7,4 +7,5 @@ import { optionSchema } from '../schemaFactory';
 export const selectSchema = {
   basicGroup: optionSchema.basicGroup,
   dataGroup: optionSchema.dataGroup,
+  ...validateSchema,
 };

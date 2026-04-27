@@ -1,4 +1,4 @@
-import { formElementSchema, optionSchema } from '../schemaFactory';
+import { formElementSchema, optionSchema, validateSchema } from '../schemaFactory';
 
 /**
  * BusinessCheckbox 配置 schema
@@ -35,4 +35,5 @@ export const checkboxSchema = {
   },
   // 复用 Option 的静态数据配置
   dataGroup: optionSchema.dataGroup,
+  ...validateSchema,
 };

@@ -1,4 +1,4 @@
-import { formElementSchema } from '../schemaFactory';
+import { formElementSchema, validateSchema } from '../schemaFactory';
 
 /**
  * BusinessTime 配置 schema
@@ -28,4 +28,5 @@ export const timeSchema = {
       },
     },
   },
+  ...validateSchema,
 };

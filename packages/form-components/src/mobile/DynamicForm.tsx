@@ -132,6 +132,7 @@ export const DynamicForm = forwardRef<DynamicFormRef, DynamicFormProps>(({
               label={node.title}
               hidden={node.hidden}
               rules={rules}
+              validateTrigger="onBlur"
             >
               <SlotComponent />
             </Form.Item>
@@ -203,6 +204,7 @@ export const DynamicForm = forwardRef<DynamicFormRef, DynamicFormProps>(({
         label={showLabel ? elementNode.title : null}
         hidden={elementNode.hidden}
         rules={rules}
+        validateTrigger="onBlur"
       >
         <Component
           schema={elementNode}

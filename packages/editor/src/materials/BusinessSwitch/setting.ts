@@ -1,4 +1,4 @@
-import { formElementSchema } from '../schemaFactory';
+import { formElementSchema, validateSchema } from '../schemaFactory';
 
 /**
  * BusinessSwitch 配置 schema
@@ -13,4 +13,5 @@ export const switchSchema = {
       ...formElementSchema,
     },
   },
+  ...validateSchema,
 };

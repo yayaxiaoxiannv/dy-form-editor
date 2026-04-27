@@ -119,7 +119,9 @@ function mockFieldValue(element: FormElement): any {
       for (let i = 0; i < rowCount; i++) {
         const row: Record<string, any> = {};
         for (const col of table.columns || []) {
+          // @ts-ignore
           if (col.datasource && col.datasource.length > 0) {
+            // @ts-ignore
             row[col.name] = pick(col.datasource).value;
           } else {
             // 根据列类型生成值

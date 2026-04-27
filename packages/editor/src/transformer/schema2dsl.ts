@@ -54,6 +54,13 @@ function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
     allowClear: props.allowClear,
   };
 
+  // 合成校验规则：required + requiredMessage → rules
+  if (props.required) {
+    baseElement.rules = [
+      { required: true, message: props.requiredMessage || '此字段为必填项' },
+    ];
+  }
+
   if (props.classNames) {
       baseElement.classNames = Array.isArray(props.classNames) ? props.classNames : props.classNames.split(' ');
   }

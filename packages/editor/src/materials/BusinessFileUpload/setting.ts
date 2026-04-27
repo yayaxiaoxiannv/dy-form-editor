@@ -1,4 +1,4 @@
-import { formElementSchema } from '../schemaFactory';
+import { formElementSchema, validateSchema } from '../schemaFactory';
 
 /**
  * BusinessFileUpload 配置 schema
@@ -37,4 +37,5 @@ export const fileUploadSchema = {
       },
     },
   },
+  ...validateSchema,
 };

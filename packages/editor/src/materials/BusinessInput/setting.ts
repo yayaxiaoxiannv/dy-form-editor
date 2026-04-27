@@ -1,4 +1,4 @@
-import { formElementSchema } from '../schemaFactory';
+import { formElementSchema, validateSchema } from '../schemaFactory';
 
 /**
  * BusinessInput 配置 schema
@@ -25,4 +25,5 @@ export const textSchema = {
       },
     },
   },
+  ...validateSchema,
 };

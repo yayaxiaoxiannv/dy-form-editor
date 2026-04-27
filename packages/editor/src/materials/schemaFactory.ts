@@ -84,6 +84,42 @@ export const formElementSchema = {
   },
 };
 
+// ==================== 校验规则层 ====================
+/**
+ * 表单校验配置 schema。
+ * 作为独立的折叠分组，嵌入到各组件的 setting 中。
+ * 组件只需在 properties 中展开 validateSchema 即可获得校验配置能力。
+ *
+ * 提取到 DSL 时的映射关系：
+ *   required + requiredMessage  →  rules: [{ required: true, message: '...' }]
+ */
+export const validateSchema = {
+  validateGroup: {
+    type: 'void',
+    title: '校验规则',
+    'x-component': 'CollapseItem',
+    properties: {
+      required: {
+        title: '是否必填',
+        type: 'boolean',
+        default: false,
+        'x-decorator': 'FormItem',
+        'x-component': 'Switch',
+      },
+      requiredMessage: {
+        title: '必填提示信息',
+        type: 'string',
+        default: '此字段为必填项',
+        'x-decorator': 'FormItem',
+        'x-component': 'Input',
+        'x-component-props': {
+          placeholder: '请输入必填时的提示信息',
+        },
+      },
+    },
+  },
+};
+
 // ==================== Option 层 ====================
 export const optionSchema = {
   basicGroup: {

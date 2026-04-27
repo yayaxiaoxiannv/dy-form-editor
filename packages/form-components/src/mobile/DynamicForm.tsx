@@ -113,17 +113,8 @@ export const DynamicForm = forwardRef<DynamicFormRef, DynamicFormProps>(({
             ? node.name.split('.')
             : [node.name];
 
-          // 提取校验规则
-          const rules: any[] = node.rules
-            ?.map((rule: any) => ({
-              required: rule.required,
-              message: rule.message,
-              pattern: rule.pattern,
-              min: rule.min,
-              max: rule.max,
-              len: rule.len,
-            }))
-            .filter((r: any) => r.required || r.pattern || r.min || r.max || r.len) || [];
+          // 校验规则：TRule 格式与 antd Form.Item rules 兼容，直接透传
+          const rules = node.rules || [];
 
           return (
             <Form.Item
@@ -169,17 +160,8 @@ export const DynamicForm = forwardRef<DynamicFormRef, DynamicFormProps>(({
       ? elementNode.name.split('.')
       : [elementNode.name];
 
-    // 提取校验规则
-    const rules: any[] = elementNode.rules
-      ?.map((rule: any) => ({
-        required: rule.required,
-        message: rule.message,
-        pattern: rule.pattern,
-        min: rule.min,
-        max: rule.max,
-        len: rule.len,
-      }))
-      .filter((r: any) => r.required || r.pattern || r.min || r.max || r.len) || [];
+    // 校验规则：TRule 格式与 antd Form.Item rules 兼容，直接透传
+    const rules = elementNode.rules || [];
 
     // 处理远程数据源
     // $datasource 格式：'方法名' 或 '方法名,参数1,参数2,...'

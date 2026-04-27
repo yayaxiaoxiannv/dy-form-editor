@@ -102,7 +102,7 @@ function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
           ...baseElement,
           mode: props.mode,
           datasource: props.datasource,
-          $datasource: props.$datasource,
+          $datasource: props.$extDatasource || props.$datasource,
           useCheckAll: props.useCheckAll,
       } as TSelect | TRadio | TCheckbox;
 
@@ -140,7 +140,7 @@ function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
       return {
           ...baseElement,
           datasource: props.datasource,
-          $datasource: props.$datasource,
+          $datasource: props.$extDatasource || props.$datasource,
       } as TTreeSelect;
 
     case 'switch':
@@ -153,7 +153,7 @@ function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
       return {
           ...baseElement,
           datasource: props.datasource,
-          $datasource: props.$datasource,
+          $datasource: props.$extDatasource || props.$datasource,
           columns: props.columns,
       } as TTransfer;
 

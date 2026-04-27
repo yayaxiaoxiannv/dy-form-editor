@@ -1,6 +1,23 @@
 /**
  * Schema Factory - 配置工厂模式
  */
+
+// ==================== 已扩展数据源方法名注册表 ====================
+/**
+ * 可在此处注册项目中的公共数据源方法名。
+ * 注册后，这些方法名会出现在设计器「已扩展数据源」下拉选项中，
+ * 实际方法实现由业务端通过 DynamicForm 的 dataSources prop 注入。
+ *
+ * 格式：{ label: '方法描述', value: '方法名' }
+ * 示例：{ label: '获取部门列表', value: 'getDeptList' }
+ */
+export const EXT_DATASOURCE_OPTIONS: Array<{ label: string; value: string }> = [
+  // 在此处添加公共数据源方法名，例如：
+  { label: '获取部门列表', value: 'getDeptList' },
+  // { label: '获取用户列表', value: 'getUserList' },
+  // { label: '获取字典项', value: 'getDictItems' },
+];
+
 // ==================== Layout 层 ====================
 export const layoutSchema = {
   span: {
@@ -96,6 +113,18 @@ export const optionSchema = {
         'x-component': 'Input',
         'x-component-props': {
           placeholder: '请输入数据源标识，如 dict_type',
+        },
+      },
+      $extDatasource: {
+        title: '已扩展数据源',
+        type: 'string',
+        description: '从已注册的公共方法中选择，方法由 EXT_DATASOURCE_OPTIONS 维护',
+        enum: EXT_DATASOURCE_OPTIONS,
+        'x-decorator': 'FormItem',
+        'x-component': 'Select',
+        'x-component-props': {
+          placeholder: '请选择已扩展的公共方法',
+          allowClear: true,
         },
       },
     },

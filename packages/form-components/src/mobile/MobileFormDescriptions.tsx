@@ -1,9 +1,14 @@
 /**
  * MobileFormDescriptions - 移动端表单只读预览组件
  * 风格：分组卡片 + 字段上下布局（label 在上，value 在下）+ 两列网格排列
+ *
+ * dataSources 支持两种形式：
+ *   - 同步数组：Record<string, KV[]>
+ *   - 异步 fetcher：Record<string, (...args: string[]) => Promise<KV[]>>
+ * 组件内部统一在 useEffect 中将 fetcher 转为同步缓存，再做 value→label 翻译。
  */
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Table, Tag } from 'antd';
 import { FileOutlined, TableOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import type {
@@ -15,36 +20,41 @@ import type {
   KV,
 } from '../form-type';
 
+/** 单个数据源可以是同步数组，也可以是异步 fetcher */
+type DataSourceValue = KV[] | ((...args: string[]) => Promise<KV[]>);
+
 interface MobileFormDescriptionsProps {
   /** 表单 DSL schema */
   schema: Array<TFormBlock | FormElement>;
   /** 表单填写值 */
   values?: Record<string, any>;
   /**
-   * 全局数据源映射（用于 $datasource 远程数据源的 value → label 翻译）
+   * 全局数据源映射
+   * key 为 $datasource 中的方法名
+   * value 可以是同步 KV[] 或异步 fetcher 函数
    */
-  dataSources?: Record<string, KV[]>;
+  dataSources?: Record<string, DataSourceValue>;
   /**
    * 文件详情映射（用于 fileCode → 文件名/URL 的回显）
    */
   fileMap?: Record<string, { name: string; url?: string }>;
 }
 
-/** 从全局数据源映射中解析 $datasource 对应的选项列表 */
+/** 从已解析的同步数据源映射中查找 $datasource 对应的选项列表 */
 function resolveGlobalDatasource(
   $datasource: string | undefined,
-  globalDataSources?: Record<string, KV[]>,
+  resolvedSources?: Record<string, KV[]>,
 ): KV[] | undefined {
-  if (!$datasource || !globalDataSources) return undefined;
+  if (!$datasource || !resolvedSources) return undefined;
   const methodName = $datasource.split(',')[0];
-  return globalDataSources[methodName];
+  return resolvedSources[methodName];
 }
 
 /** 将选项值翻译为可读 label */
 function resolveLabel(
   rawValue: any,
   element: FormElement,
-  globalDataSources?: Record<string, KV[]>,
+  resolvedSources?: Record<string, KV[]>,
 ): React.ReactNode {
   if (rawValue === undefined || rawValue === null || rawValue === '') {
     return <span style={{ color: '#bfbfbf' }}>-</span>;
@@ -56,7 +66,7 @@ function resolveLabel(
   if (Array.isArray(rawValue) && element.type !== 'dateRange') {
     const ds =
       localDatasource ||
-      resolveGlobalDatasource(optionElement.$datasource, globalDataSources);
+      resolveGlobalDatasource(optionElement.$datasource, resolvedSources);
     if (ds) {
       const labels = rawValue.map((v: string) => {
         const item = ds.find((d) => d.value === v);
@@ -91,9 +101,9 @@ function resolveLabel(
     const item = localDatasource.find((d) => d.value === rawValue);
     return item?.label || String(rawValue);
   }
-  if (optionElement.$datasource && globalDataSources) {
+  if (optionElement.$datasource && resolvedSources) {
     const remoteDs =
-      globalDataSources[optionElement.$datasource.split(',')[0]];
+      resolvedSources[optionElement.$datasource.split(',')[0]];
     if (remoteDs) {
       const item = remoteDs.find((d) => d.value === rawValue);
       return item?.label || String(rawValue);
@@ -164,7 +174,7 @@ function renderFileValue(
 function renderTableBlock(
   element: TTable,
   rawValue: Record<string, any>[] | undefined,
-  globalDataSources?: Record<string, KV[]>,
+  resolvedSources?: Record<string, KV[]>,
 ): React.ReactNode {
   if (!Array.isArray(rawValue) || rawValue.length === 0) {
     return <span style={{ color: '#bfbfbf', fontSize: 13 }}>-</span>;
@@ -183,9 +193,10 @@ function renderTableBlock(
         const item = optionCol.datasource.find((d) => d.value === val);
         return item?.label || String(val);
       }
-      if (optionCol.$datasource && globalDataSources) {
+      // 远程 $datasource 翻译（使用已解析的同步数组）
+      if (optionCol.$datasource && resolvedSources) {
         const remoteDs =
-          globalDataSources[optionCol.$datasource.split(',')[0]];
+          resolvedSources[optionCol.$datasource.split(',')[0]];
         if (remoteDs) {
           const item = remoteDs.find((d) => d.value === val);
           return item?.label || String(val);
@@ -211,18 +222,52 @@ function renderTableBlock(
 }
 
 /** ------------------------------------------------------------------ *
+ *  从 schema 中收集所有用到的 $datasource 方法名（去重）
+ * ------------------------------------------------------------------ */
+function collectDatasourceKeys(schema: Array<TFormBlock | FormElement>): string[] {
+  const keys = new Set<string>();
+
+  const processElement = (el: FormElement) => {
+    const opt = el as TOption;
+    if (opt.$datasource) {
+      keys.add(opt.$datasource.split(',')[0].trim());
+    }
+    if (el.type === 'table') {
+      for (const col of (el as TTable).columns || []) {
+        const optCol = col as TOption;
+        if (optCol.$datasource) {
+          keys.add(optCol.$datasource.split(',')[0].trim());
+        }
+      }
+    }
+  };
+
+  for (const node of schema) {
+    if (node.type === 'formBlock') {
+      for (const child of (node as TFormBlock).children || []) {
+        processElement(child as FormElement);
+      }
+    } else {
+      processElement(node as FormElement);
+    }
+  }
+
+  return Array.from(keys);
+}
+
+/** ------------------------------------------------------------------ *
  *  单字段单元格：label 上，value 下
  * ------------------------------------------------------------------ */
 function FieldCell({
   element,
   value,
-  globalDataSources,
+  resolvedSources,
   fileMap,
   fullWidth = false,
 }: {
   element: FormElement;
   value: any;
-  globalDataSources?: Record<string, KV[]>;
+  resolvedSources?: Record<string, KV[]>;
   fileMap?: Record<string, { name: string; url?: string }>;
   fullWidth?: boolean;
 }) {
@@ -231,7 +276,7 @@ function FieldCell({
   const displayValue =
     element.type === 'file'
       ? renderFileValue(value, fileMap)
-      : resolveLabel(value, element, globalDataSources);
+      : resolveLabel(value, element, resolvedSources);
 
   return (
     <div
@@ -273,12 +318,12 @@ function FieldCell({
 function FieldsGrid({
   fields,
   values,
-  globalDataSources,
+  resolvedSources,
   fileMap,
 }: {
   fields: FormElement[];
   values: Record<string, any>;
-  globalDataSources?: Record<string, KV[]>;
+  resolvedSources?: Record<string, KV[]>;
   fileMap?: Record<string, { name: string; url?: string }>;
 }) {
   return (
@@ -303,7 +348,7 @@ function FieldsGrid({
                 <div style={{ fontSize: 12, color: '#8c8c8c', marginBottom: 8 }}>
                   {field.title}
                 </div>
-                {renderTableBlock(field as TTable, values[field.name], globalDataSources)}
+                {renderTableBlock(field as TTable, values[field.name], resolvedSources)}
               </div>
             );
           }
@@ -313,7 +358,7 @@ function FieldsGrid({
               key={field.name}
               element={field}
               value={values[field.name]}
-              globalDataSources={globalDataSources}
+              resolvedSources={resolvedSources}
               fileMap={fileMap}
               fullWidth={isFullWidth}
             />
@@ -366,6 +411,47 @@ export function MobileFormDescriptions({
   dataSources,
   fileMap,
 }: MobileFormDescriptionsProps) {
+  // 将异步 fetcher 解析为同步数组的缓存
+  const [resolvedSources, setResolvedSources] = useState<Record<string, KV[]>>({});
+
+  useEffect(() => {
+    if (!dataSources) {
+      setResolvedSources({});
+      return;
+    }
+
+    // 收集 schema 中实际用到的 key，只加载需要的数据源
+    const neededKeys = collectDatasourceKeys(schema);
+
+    const result: Record<string, KV[]> = {};
+    const promises: Promise<void>[] = [];
+
+    for (const key of neededKeys) {
+      const source = dataSources[key];
+      if (!source) continue;
+
+      if (typeof source === 'function') {
+        // 异步 fetcher：调用后将结果写入 result
+        const p = (source as (...args: string[]) => Promise<KV[]>)()
+          .then((data) => {
+            result[key] = Array.isArray(data) ? data : [];
+          })
+          .catch(() => {
+            result[key] = [];
+          });
+        promises.push(p);
+      } else if (Array.isArray(source)) {
+        // 同步数组：直接写入
+        result[key] = source;
+      }
+    }
+
+    // 等所有 fetcher 完成后统一更新 state
+    Promise.all(promises).then(() => {
+      setResolvedSources({ ...result });
+    });
+  }, [dataSources, schema]);
+
   // 收集顶层字段和 formBlock 分区
   const topLevelFields: FormElement[] = [];
   const sections: Array<{ block: TFormBlock; children: FormElement[] }> = [];
@@ -414,7 +500,7 @@ export function MobileFormDescriptions({
           <FieldsGrid
             fields={topLevelFields}
             values={values}
-            globalDataSources={dataSources}
+            resolvedSources={resolvedSources}
             fileMap={fileMap}
           />
         </div>
@@ -431,7 +517,7 @@ export function MobileFormDescriptions({
           <FieldsGrid
             fields={children}
             values={values}
-            globalDataSources={dataSources}
+            resolvedSources={resolvedSources}
             fileMap={fileMap}
           />
         </div>

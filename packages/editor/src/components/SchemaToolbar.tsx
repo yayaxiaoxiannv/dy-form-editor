@@ -6,7 +6,7 @@ import { MobileOutlined, DesktopOutlined, CopyOutlined, ImportOutlined, EyeOutli
 import { transformTreeNodeToDSL } from '../transformer/schema2dsl';
 import { transformDSLToSchema } from '../transformer/dsl2schema';
 import { DynamicForm, MobileDynamicForm, FormDescriptions, MobileFormDescriptions } from '@dy-form/components';
-import type { FormSchema, FormElement, TFormBlock, TOption, TTable } from '@dy-form/components';
+import type { FormSchema, FormElement, TFormBlock, TOption, TTable, DataSourceFetchers } from '@dy-form/components';
 import type { KV } from '@dy-form/components';
 import 'antd/dist/antd.css';
 import '@dy-form/components/src/styles/desktop.less';
@@ -216,6 +216,56 @@ function generateMockDataSources(schema: FormSchema): Record<string, KV[]> {
 }
 
 /**
+ * 为 DynamicForm 预览构造 DataSourceFetchers：
+ *  - 有本地 datasource 的字段：将本地数据包装为 async fetcher，供预览时展示选项
+ *  - 只有 $datasource 标识但无本地数据的字段：注册返回空数组的占位 fetcher，
+ *    避免运行时因 dataSources 为 undefined 而静默跳过渲染逻辑
+ *
+ * key 对应 schema.$datasource 中的方法名（逗号前部分）
+ */
+function generatePreviewDataSources(schema: FormSchema): DataSourceFetchers {
+  const fetchers: DataSourceFetchers = {};
+
+  const processElement = (element: FormElement) => {
+    const optElement = element as TOption;
+    const $ds = optElement.$datasource;
+    if (!$ds) return;
+
+    // 取方法名（去掉参数部分）
+    const fetcherKey = $ds.split(',')[0].trim();
+    if (!fetcherKey || fetchers[fetcherKey]) return; // 已注册则跳过
+
+    const localData = optElement.datasource;
+    if (localData && localData.length > 0) {
+      // 本地有数据：包装为 fetcher，预览时直接返回本地选项
+      fetchers[fetcherKey] = async () => localData;
+    } else {
+      // 远端方法无本地数据：注册占位 fetcher，返回空数组，让组件正常渲染
+      fetchers[fetcherKey] = async () => [];
+    }
+  };
+
+  for (const node of schema) {
+    if (node.type === 'formBlock') {
+      for (const child of (node as TFormBlock).children || []) {
+        processElement(child as FormElement);
+      }
+    } else {
+      processElement(node as FormElement);
+    }
+
+    // 处理表格列中的 $datasource
+    if (node.type === 'table') {
+      for (const col of (node as TTable).columns || []) {
+        processElement(col as unknown as FormElement);
+      }
+    }
+  }
+
+  return fetchers;
+}
+
+/**
  * 生成 mock 文件详情映射
  * key 为 mock 生成的 fileCode，value 为模拟的文件信息
  */
@@ -285,10 +335,17 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
     if (!previewDSL) return {};
     return generateMockValues(previewDSL);
   }, [previewDSL]);
-  // 从 schema 中提取的所有本地数据源
+  // 从 schema 中提取的所有本地数据源（供 FormDescriptions 的 value→label 翻译使用）
   const mockDataSources = useMemo(() => {
     if (!previewDSL) return {};
     return generateMockDataSources(previewDSL);
+  }, [previewDSL]);
+  // 预览用的远端数据源 fetcher 字典（供 DynamicForm 的 $datasource 字段使用）
+  // 本地有 datasource 数据的字段：包装为 fetcher 让选项可正常展示
+  // 只有 $datasource 标识但无本地数据的字段：注册占位 fetcher（返回空数组），避免组件静默跳过渲染逻辑
+  const previewDataSources = useMemo(() => {
+    if (!previewDSL) return {};
+    return generatePreviewDataSources(previewDSL);
   }, [previewDSL]);
   // mock 文件详情映射
   const mockFileMap = useMemo(() => {
@@ -632,6 +689,7 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
             }}>
               <DynamicForm
                 schema={previewDSL}
+                dataSources={previewDataSources}
                 onChange={(data) => {
                   console.log('[Preview] 表单变更:', data);
                   formValuesRef.current = data;
@@ -659,6 +717,7 @@ export const SchemaToolbar = ({ viewportMode, onViewportChange }: SchemaToolbarP
               }}>
                 <MobileDynamicForm
                   schema={previewDSL}
+                  dataSources={previewDataSources}
                   onChange={(data) => {
                     console.log('[Mobile Preview] 表单变更:', data);
                     formValuesRef.current = data;

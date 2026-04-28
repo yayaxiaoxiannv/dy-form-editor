@@ -89,12 +89,18 @@ function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
       } as TFormBlock;
     }
 
-    case 'number':
+    case 'number': {
+      // number 类型的 required 规则需要 type: 'number'，防止 async-validator 将 0 误判为空值
+      const rules = baseElement.rules?.map(rule =>
+        rule.required ? { ...rule, type: 'number' as const } : rule
+      );
       return {
-        ...baseElement,
-        min: props.min,
-        max: props.max,
+          ...baseElement,
+          min: props.min,
+          max: props.max,
+          ...(rules ? { rules } : {}),
       } as TNumberInput;
+    }
 
     case 'textArea':
       return {

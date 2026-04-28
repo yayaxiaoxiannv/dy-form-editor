@@ -217,21 +217,33 @@ function renderTableValue(
 }
 
 /**
- * 从 schema 中收集所有用到的 $datasource 方法名（去重）
+ * 解析 $datasource 字符串，返回方法名和参数数组
+ * 格式：'getData,param1,param2' → { methodName: 'getData', args: ['param1', 'param2'] }
  */
-function collectDatasourceKeys(schema: Array<TFormBlock | FormElement>): string[] {
-  const keys = new Set<string>();
+function parseDatasource($datasource: string): { methodName: string; args: string[] } {
+  const parts = $datasource.split(',').map((s) => s.trim());
+  return { methodName: parts[0], args: parts.slice(1) };
+}
+
+/**
+ * 从 schema 中收集所有用到的 $datasource 完整字符串（去重）
+ * 返回的是原始 $datasource 值（如 'getData,param1'），以保留参数信息
+ */
+function collectDatasourceEntries(
+  schema: Array<TFormBlock | FormElement>,
+): string[] {
+  const entries = new Set<string>();
 
   const processElement = (el: FormElement) => {
     const opt = el as TOption;
     if (opt.$datasource) {
-      keys.add(opt.$datasource.split(',')[0].trim());
+      entries.add(opt.$datasource);
     }
     if (el.type === 'table') {
       for (const col of (el as TTable).columns || []) {
         const optCol = col as TOption;
         if (optCol.$datasource) {
-          keys.add(optCol.$datasource.split(',')[0].trim());
+          entries.add(optCol.$datasource);
         }
       }
     }
@@ -247,7 +259,7 @@ function collectDatasourceKeys(schema: Array<TFormBlock | FormElement>): string[
     }
   }
 
-  return Array.from(keys);
+  return Array.from(entries);
 }
 
 /**
@@ -270,29 +282,30 @@ export function FormDescriptions({
       return;
     }
 
-    // 收集 schema 中实际用到的 key，只加载需要的数据源
-    const neededKeys = collectDatasourceKeys(schema);
+    // 收集 schema 中实际用到的 $datasource 条目（包含方法名+参数），只加载需要的数据源
+    const neededEntries = collectDatasourceEntries(schema);
 
     const result: Record<string, KV[]> = {};
     const promises: Promise<void>[] = [];
 
-    for (const key of neededKeys) {
-      const source = dataSources[key];
+    for (const $datasource of neededEntries) {
+      const { methodName, args } = parseDatasource($datasource);
+      const source = dataSources[methodName];
       if (!source) continue;
 
       if (typeof source === 'function') {
-        // 异步 fetcher：调用后将结果写入 result
-        const p = (source as (...args: string[]) => Promise<KV[]>)()
+        // 异步 fetcher：将 $datasource 中的参数透传给 fetcher
+        const p = (source as (...args: string[]) => Promise<KV[]>)(...args)
           .then((data) => {
-            result[key] = Array.isArray(data) ? data : [];
+            result[methodName] = Array.isArray(data) ? data : [];
           })
           .catch(() => {
-            result[key] = [];
+            result[methodName] = [];
           });
         promises.push(p);
       } else if (Array.isArray(source)) {
         // 同步数组：直接写入
-        result[key] = source;
+        result[methodName] = source;
       }
     }
 

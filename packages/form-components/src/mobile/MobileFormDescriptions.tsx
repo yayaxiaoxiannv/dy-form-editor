@@ -46,8 +46,8 @@ function resolveGlobalDatasource(
   resolvedSources?: Record<string, KV[]>,
 ): KV[] | undefined {
   if (!$datasource || !resolvedSources) return undefined;
-  const methodName = $datasource.split(',')[0];
-  return resolvedSources[methodName];
+  // 用完整 $datasource 字符串做 key，区分不同参数的调用结果
+  return resolvedSources[$datasource];
 }
 
 /** 将选项值翻译为可读 label */
@@ -102,8 +102,9 @@ function resolveLabel(
     return item?.label || String(rawValue);
   }
   if (optionElement.$datasource && resolvedSources) {
+    // 用完整 $datasource 字符串做 key，区分不同参数的调用结果
     const remoteDs =
-      resolvedSources[optionElement.$datasource.split(',')[0]];
+      resolvedSources[optionElement.$datasource];
     if (remoteDs) {
       const item = remoteDs.find((d) => d.value === rawValue);
       return item?.label || String(rawValue);
@@ -196,7 +197,7 @@ function renderTableBlock(
       // 远程 $datasource 翻译（使用已解析的同步数组）
       if (optionCol.$datasource && resolvedSources) {
         const remoteDs =
-          resolvedSources[optionCol.$datasource.split(',')[0]];
+          resolvedSources[optionCol.$datasource];
         if (remoteDs) {
           const item = remoteDs.find((d) => d.value === val);
           return item?.label || String(val);
@@ -439,19 +440,22 @@ export function MobileFormDescriptions({
       const source = dataSources[methodName];
       if (!source) continue;
 
+      // 用完整 $datasource 字符串做 key，避免不同参数的结果互相覆盖
+      const cacheKey = $datasource;
+
       if (typeof source === 'function') {
         // 异步 fetcher：将 $datasource 中的参数透传给 fetcher
         const p = (source as (...args: string[]) => Promise<KV[]>)(...args)
           .then((data) => {
-            result[methodName] = Array.isArray(data) ? data : [];
+            result[cacheKey] = Array.isArray(data) ? data : [];
           })
           .catch(() => {
-            result[methodName] = [];
+            result[cacheKey] = [];
           });
         promises.push(p);
       } else if (Array.isArray(source)) {
         // 同步数组：直接写入
-        result[methodName] = source;
+        result[cacheKey] = source;
       }
     }
 

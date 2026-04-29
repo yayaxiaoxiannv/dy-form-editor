@@ -38,6 +38,11 @@ interface MobileFormDescriptionsProps {
    * 文件详情映射（用于 fileCode → 文件名/URL 的回显）
    */
   fileMap?: Record<string, { name: string; url?: string }>;
+  /**
+   * 文件预览方法，由业务端传入
+   * 传入时点击文件名调用此方法，不传则降级为 url 链接或纯文本
+   */
+  previewFile?: (fileCode: string) => void;
 }
 
 /** 从已解析的同步数据源映射中查找 $datasource 对应的选项列表 */
@@ -135,10 +140,11 @@ function formatDate(value: any): string {
   return String(value);
 }
 
-/** 渲染文件类型值 */
+/** 渲染文件类型值（fileCode → 文件名，点击调用 previewFile） */
 function renderFileValue(
   rawValue: string | string[] | undefined,
   fileMap?: Record<string, { name: string; url?: string }>,
+  previewFile?: (fileCode: string) => void,
 ): React.ReactNode {
   if (!rawValue) return <span style={{ color: '#bfbfbf' }}>-</span>;
 
@@ -149,21 +155,22 @@ function renderFileValue(
       {codes.map((code) => {
         const fileInfo = fileMap?.[code];
         const name = fileInfo?.name || code;
-        const url = fileInfo?.url;
 
         return (
           <span
             key={code}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13 }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              fontSize: 13,
+              color: previewFile ? '#1677ff' : '#333',
+              cursor: previewFile ? 'pointer' : undefined,
+            }}
+            onClick={previewFile ? () => previewFile(code) : undefined}
           >
             <FileOutlined style={{ color: '#1677ff' }} />
-            {url ? (
-              <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: '#1677ff' }}>
-                {name}
-              </a>
-            ) : (
-              <span style={{ color: '#333' }}>{name}</span>
-            )}
+            <span>{name}</span>
           </span>
         );
       })}
@@ -272,19 +279,21 @@ function FieldCell({
   value,
   resolvedSources,
   fileMap,
+  previewFile,
   fullWidth = false,
 }: {
   element: FormElement;
   value: any;
   resolvedSources?: Record<string, KV[]>;
   fileMap?: Record<string, { name: string; url?: string }>;
+  previewFile?: (fileCode: string) => void;
   fullWidth?: boolean;
 }) {
   if (element.hidden) return null;
 
   const displayValue =
     element.type === 'file'
-      ? renderFileValue(value, fileMap)
+      ? renderFileValue(value, fileMap, previewFile)
       : resolveLabel(value, element, resolvedSources);
 
   return (
@@ -329,11 +338,13 @@ function FieldsGrid({
   values,
   resolvedSources,
   fileMap,
+  previewFile,
 }: {
   fields: FormElement[];
   values: Record<string, any>;
   resolvedSources?: Record<string, KV[]>;
   fileMap?: Record<string, { name: string; url?: string }>;
+  previewFile?: (fileCode: string) => void;
 }) {
   return (
     <div
@@ -369,6 +380,7 @@ function FieldsGrid({
               value={values[field.name]}
               resolvedSources={resolvedSources}
               fileMap={fileMap}
+              previewFile={previewFile}
               fullWidth={isFullWidth}
             />
           );
@@ -419,6 +431,7 @@ export function MobileFormDescriptions({
   values = {},
   dataSources,
   fileMap,
+  previewFile,
 }: MobileFormDescriptionsProps) {
   // 将异步 fetcher 解析为同步数组的缓存
   const [resolvedSources, setResolvedSources] = useState<Record<string, KV[]>>({});
@@ -515,6 +528,7 @@ export function MobileFormDescriptions({
             values={values}
             resolvedSources={resolvedSources}
             fileMap={fileMap}
+            previewFile={previewFile}
           />
         </div>
       )}
@@ -532,6 +546,7 @@ export function MobileFormDescriptions({
             values={values}
             resolvedSources={resolvedSources}
             fileMap={fileMap}
+            previewFile={previewFile}
           />
         </div>
       ))}

@@ -43,6 +43,11 @@ interface FormDescriptionsProps {
    * key 为 fileCode，value 为 FileItem
    */
   fileMap?: Record<string, { name: string; url?: string }>;
+  /**
+   * 文件预览方法，由业务端传入
+   * 点击文件名时调用此方法，传入 fileCode
+   */
+  previewFile?: (fileCode: string) => void;
 }
 
 /**
@@ -132,11 +137,12 @@ function formatDate(value: any): string {
 }
 
 /**
- * 渲染文件类型值（fileCode → 文件名/链接）
+ * 渲染文件类型值（fileCode → 文件名，点击调用 previewFile）
  */
 function renderFileValue(
   rawValue: string | string[] | undefined,
   fileMap?: Record<string, { name: string; url?: string }>,
+  previewFile?: (fileCode: string) => void,
 ): React.ReactNode {
   if (!rawValue) return '-';
 
@@ -147,16 +153,15 @@ function renderFileValue(
       {codes.map((code) => {
         const fileInfo = fileMap?.[code];
         const name = fileInfo?.name || code;
-        const url = fileInfo?.url;
 
         return (
-          <span key={code} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <span
+            key={code}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4, cursor: previewFile ? 'pointer' : undefined }}
+            onClick={previewFile ? () => previewFile(code) : undefined}
+          >
             <FileOutlined />
-            {url ? (
-              <a href={url} target="_blank" rel="noopener noreferrer">{name}</a>
-            ) : (
-              <span>{name}</span>
-            )}
+            <span>{name}</span>
           </span>
         );
       })}
@@ -273,6 +278,7 @@ export function FormDescriptions({
   bordered = true,
   dataSources,
   fileMap,
+  previewFile,
 }: FormDescriptionsProps) {
   // 将异步 fetcher 解析为同步数组的缓存
   const [resolvedSources, setResolvedSources] = useState<Record<string, KV[]>>({});
@@ -343,7 +349,7 @@ export function FormDescriptions({
           blockItems.push({
             key: element.name,
             label: element.title,
-            children: renderFileValue(rawValue, fileMap),
+            children: renderFileValue(rawValue, fileMap, previewFile),
             span: 3,
           });
           continue;
@@ -384,7 +390,7 @@ export function FormDescriptions({
         topLevelItems.push({
           key: element.name,
           label: element.title,
-          children: renderFileValue(rawValue, fileMap),
+          children: renderFileValue(rawValue, fileMap, previewFile),
           span: 3,
         });
         continue;

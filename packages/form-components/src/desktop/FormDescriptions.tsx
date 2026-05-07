@@ -11,7 +11,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { Descriptions, Table, Tag } from 'antd';
+import { Descriptions, Table, Tag, Rate } from 'antd';
 import { FileOutlined } from '@ant-design/icons';
 import type {
   TFormBlock,
@@ -19,6 +19,7 @@ import type {
   TTable,
   TTableColumn,
   TOption,
+  TRate,
   KV,
 } from '../form-type';
 
@@ -435,6 +436,22 @@ export function FormDescriptions({
         if ((child as FormElement).hidden) continue;
         const element = child as FormElement;
         const rawValue = values[element.name];
+        let descSpan: number | undefined;
+        if (element.span === 8) descSpan = 1;
+        else if (element.span === 12 || element.span === 16) descSpan = 2;
+        else descSpan = 3;
+
+        // 评分类型
+        if (element.type === 'rate') {
+          const rateSchema = element as TRate;
+          blockItems.push({
+            key: element.name,
+            label: element.title,
+            children: <Rate value={rawValue ?? 0} disabled count={rateSchema.count ?? 5} allowHalf={rateSchema.allowHalf ?? false} />,
+            span: descSpan,
+          });
+          continue;
+        }
 
         // 文件类型：显示文件名/链接
         if (element.type === 'file') {
@@ -458,11 +475,6 @@ export function FormDescriptions({
           continue;
         }
 
-        let descSpan: number | undefined;
-        if (element.span === 8) descSpan = 1;
-        else if (element.span === 12 || element.span === 16) descSpan = 2;
-        else descSpan = 3;
-
         blockItems.push({
           key: element.name,
           label: element.title,
@@ -476,6 +488,22 @@ export function FormDescriptions({
       const element = node as FormElement;
       if (element.hidden) continue;
       const rawValue = values[element.name];
+      let descSpan: number | undefined;
+      if (element.span === 8) descSpan = 1;
+      else if (element.span === 12 || element.span === 16) descSpan = 2;
+      else descSpan = 3;
+
+      // 评分类型
+      if (element.type === 'rate') {
+        const rateSchema = element as TRate;
+        topLevelItems.push({
+          key: element.name,
+          label: element.title,
+          children: <Rate value={rawValue ?? 0} disabled count={rateSchema.count ?? 5} allowHalf={rateSchema.allowHalf ?? false} />,
+          span: descSpan,
+        });
+        continue;
+      }
 
       // 文件类型
       if (element.type === 'file') {
@@ -498,11 +526,6 @@ export function FormDescriptions({
         });
         continue;
       }
-
-      let descSpan: number | undefined;
-      if (element.span === 8) descSpan = 1;
-      else if (element.span === 12 || element.span === 16) descSpan = 2;
-      else descSpan = 3;
 
       topLevelItems.push({
         key: element.name,

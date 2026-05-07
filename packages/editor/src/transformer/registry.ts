@@ -17,6 +17,7 @@ export const TYPE_TO_COMPONENT: Record<string, string> = {
   transfer: 'BusinessTransfer',
   slot: 'BusinessSlot',
   custom: 'BusinessCustom',
+  rate: 'BusinessRate',
   formBlock: 'FormBlock',
 };
 

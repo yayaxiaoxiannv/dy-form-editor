@@ -11,6 +11,7 @@ import { DTable } from './components/DTable';
 import { DSwitch } from './components/DSwitch';
 import { DTimePicker } from './components/DTimePicker';
 import { DFileUpload } from './components/DFileUpload';
+import { DRate } from './components/DRate';
 
 /**
  * 表单类型渲染器注册表
@@ -31,4 +32,5 @@ export const FormTypeRender: Record<string, React.FC<any>> = {
   switch: DSwitch,
   time: DTimePicker,
   file: DFileUpload,
+  rate: DRate,
 };

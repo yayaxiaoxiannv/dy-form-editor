@@ -16,10 +16,11 @@ import type {
   TSwitch,
   TTransfer,
   TSlotComponent,
+  TRate,
 } from '@dy-form/components';
 
 // 所有支持的 DSL 元素类型联合
-type DSLElement = TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TSlotComponent;
+type DSLElement = TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TSlotComponent | TRate;
 
 /**
  * Formily Schema 字段配置接口
@@ -222,6 +223,15 @@ function extractFormElement(element: DSLElement | TFormBlock): FormilyFieldSchem
     case 'slot': {
       const el = element as TSlotComponent;
       if (el.component) baseSchema['x-component-props']!.component = el.component;
+      break;
+    }
+
+    case 'rate': {
+      const el = element as TRate;
+      if (el.count !== undefined) baseSchema['x-component-props']!.count = el.count;
+      if (el.allowHalf !== undefined) baseSchema['x-component-props']!.allowHalf = el.allowHalf;
+      if (el.allowClear !== undefined) baseSchema['x-component-props']!.allowClear = el.allowClear;
+      if (el.$change) baseSchema['x-component-props']!.$change = el.$change;
       break;
     }
   }

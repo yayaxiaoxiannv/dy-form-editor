@@ -54,6 +54,7 @@ import {BusinessSwitch} from '../materials/BusinessSwitch';
 import {BusinessFileUpload} from '../materials/BusinessFileUpload';
 import {BusinessTime} from '../materials/BusinessTime';
 import {BusinessSlot} from '../materials/BusinessSlot';
+import {BusinessRate} from '../materials/BusinessRate';
 import {TableColumnSetter} from '../components/setters/TableColumnSetter';
 import {ColumnAdvancedSetter} from '../components/setters/ColumnAdvancedSetter';
 
@@ -105,7 +106,7 @@ export default function FormBuilder() {
                         />
                         <ResourceWidget
                             title="标准字段"
-                            sources={[BusinessInput.Resource!, BusinessSelect.Resource!, BusinessRadio.Resource!, BusinessDate.Resource!, BusinessDateRange.Resource!, BusinessCheckbox.Resource!, BusinessTable.Resource!, BusinessNumberInput.Resource!, BusinessTextArea.Resource!, BusinessSwitch.Resource!, BusinessFileUpload.Resource!, BusinessTime.Resource!, BusinessSlot.Resource!]}
+                            sources={[BusinessInput.Resource!, BusinessSelect.Resource!, BusinessRadio.Resource!, BusinessDate.Resource!, BusinessDateRange.Resource!, BusinessCheckbox.Resource!, BusinessTable.Resource!, BusinessNumberInput.Resource!, BusinessTextArea.Resource!, BusinessSwitch.Resource!, BusinessFileUpload.Resource!, BusinessTime.Resource!, BusinessSlot.Resource!, BusinessRate.Resource!]}
                         />
                     </CompositePanel.Item>
                     {/* 组件 Tab - 物料区 */}
@@ -198,6 +199,7 @@ export default function FormBuilder() {
                                     BusinessFileUpload,
                                     BusinessTime,
                                     BusinessSlot,
+                                    BusinessRate,
                                 }}
                             />
                         </Viewport>

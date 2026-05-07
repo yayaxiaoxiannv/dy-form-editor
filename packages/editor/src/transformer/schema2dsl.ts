@@ -17,6 +17,7 @@ import type {
   TSwitch,
   TTransfer,
   TSlotComponent,
+  TRate,
 } from '@dy-form/components';
 
 // 定义设计器节点的类型
@@ -28,7 +29,7 @@ export interface DesignNode {
 }
 
 // 所有支持的 DSL 元素类型联合
-type DSLElement = TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TSlotComponent | TFormBlock;
+type DSLElement = TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TSlotComponent | TRate | TFormBlock;
 
 /**
  * 核心逻辑：直接从设计器节点（TreeNode）提取业务 DSL
@@ -182,6 +183,15 @@ function extractTreeNodeToDSL(node: DesignNode): DSLElement | null {
           type: 'custom',
           component: props.component,
       } as unknown as TSlotComponent;
+
+    case 'rate':
+      return {
+          ...baseElement,
+          count: props.count,
+          allowHalf: props.allowHalf,
+          allowClear: props.allowClear,
+          $change: props.$change,
+      } as TRate;
 
     default:
       return baseElement as DSLElement;

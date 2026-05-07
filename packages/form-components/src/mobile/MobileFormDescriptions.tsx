@@ -11,7 +11,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Table, Tag } from 'antd';
+import { Table, Tag, Rate } from 'antd';
 import { FileOutlined, TableOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import type {
   TFormBlock,
@@ -19,6 +19,7 @@ import type {
   TTable,
   TTableColumn,
   TOption,
+  TRate,
   KV,
 } from '../form-type';
 
@@ -352,10 +353,23 @@ function FieldCell({
 }) {
   if (element.hidden) return null;
 
-  const displayValue =
-    element.type === 'file'
-      ? renderFileValue(value, resolvedFileMap, previewFile)
-      : resolveLabel(value, element, resolvedSources);
+  let displayValue: React.ReactNode;
+  if (element.type === 'file') {
+    displayValue = renderFileValue(value, resolvedFileMap, previewFile);
+  } else if (element.type === 'rate') {
+    const rateSchema = element as TRate;
+    displayValue = (
+      <Rate
+        value={value ?? 0}
+        disabled
+        count={rateSchema.count ?? 5}
+        allowHalf={rateSchema.allowHalf ?? false}
+        style={{ fontSize: 16 }}
+      />
+    );
+  } else {
+    displayValue = resolveLabel(value, element, resolvedSources);
+  }
 
   return (
     <div

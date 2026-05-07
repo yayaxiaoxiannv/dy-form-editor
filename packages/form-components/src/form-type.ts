@@ -128,6 +128,18 @@ export interface TSwitch extends FormElement {
     $change?: string
 }
 
+// 评分
+export interface TRate extends FormElement {
+    type: 'rate';
+    /** 最大星数，默认 5 */
+    count?: number;
+    /** 是否允许半星，默认 false */
+    allowHalf?: boolean;
+    /** 是否允许再次点击后清除，默认 true */
+    allowClear?: boolean;
+    $change?: string;
+}
+
 /*
 *
 * 时间类
@@ -271,7 +283,7 @@ export interface TContainer<T> {
     $valid?: string;  // 校验触发的事件名称
 }
 
-export interface TFormBlock extends TContainer<TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TSlotComponent> {
+export interface TFormBlock extends TContainer<TInput | TNumberInput | TSelect | TTextArea | TTime | TDate | TDateRange | TFileUpload | TTable | TTreeSelect | TRadio | TCheckbox | TSwitch | TTransfer | TSlotComponent | TRate> {
     type: 'formBlock';
 }
 

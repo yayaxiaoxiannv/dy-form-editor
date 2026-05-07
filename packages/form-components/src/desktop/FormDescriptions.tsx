@@ -6,6 +6,8 @@
  *   - 同步数组：Record<string, KV[]>
  *   - 异步 fetcher：Record<string, (...args: string[]) => Promise<KV[]>>
  * 组件内部统一在 useEffect 中将 fetcher 转为同步缓存，再做 value→label 翻译。
+ *
+ * fileMap 为异步方法，传入 fileCode 数组，返回文件名数组
  */
 
 import { useState, useEffect } from 'react';
@@ -23,6 +25,12 @@ import type {
 /** 单个数据源可以是同步数组，也可以是异步 fetcher */
 type DataSourceValue = KV[] | ((...args: string[]) => Promise<KV[]>);
 
+/** fileMap 方法返回的文件项 */
+interface FileItem {
+  fileCode: string;
+  fileName: string;
+}
+
 interface FormDescriptionsProps {
   /** 表单 DSL schema */
   schema: Array<TFormBlock | FormElement>;
@@ -39,10 +47,10 @@ interface FormDescriptionsProps {
    */
   dataSources?: Record<string, DataSourceValue>;
   /**
-   * 文件详情映射（用于 fileCode → 文件名/URL 的回显）
-   * key 为 fileCode，value 为 FileItem
+   * 文件详情异步获取方法
+   * 传入逗号拼接的 fileCode 字符串，返回文件信息数组（包含 fileCode 和 fileName）
    */
-  fileMap?: Record<string, { name: string; url?: string }>;
+  fileMap?: (fileCodes: string) => Promise<FileItem[]>;
   /**
    * 文件预览方法，由业务端传入
    * 点击文件名时调用此方法，传入 fileCode
@@ -141,7 +149,7 @@ function formatDate(value: any): string {
  */
 function renderFileValue(
   rawValue: string | string[] | undefined,
-  fileMap?: Record<string, { name: string; url?: string }>,
+  resolvedFileMap?: Record<string, string>,
   previewFile?: (fileCode: string) => void,
 ): React.ReactNode {
   if (!rawValue) return '-';
@@ -151,8 +159,7 @@ function renderFileValue(
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {codes.map((code) => {
-        const fileInfo = fileMap?.[code];
-        const name = fileInfo?.name || code;
+        const name = resolvedFileMap?.[code] || code;
 
         return (
           <span
@@ -176,6 +183,8 @@ function renderTableValue(
   element: TTable,
   rawValue: Record<string, any>[] | undefined,
   resolvedSources?: Record<string, KV[]>,
+  resolvedFileMap?: Record<string, string>,
+  previewFile?: (fileCode: string) => void,
 ): React.ReactNode {
   if (!Array.isArray(rawValue) || rawValue.length === 0) {
     return '-';
@@ -189,6 +198,12 @@ function renderTableValue(
     render: (_: any, record: Record<string, any>) => {
       const val = record[col.name];
       if (val === undefined || val === null || val === '') return '-';
+
+      // 文件列：渲染文件名 + 点击预览
+      if (col.type === 'file') {
+        return renderFileValue(val, resolvedFileMap, previewFile);
+      }
+
       // 本地 datasource 翻译
       const optionCol = col as TTableColumn & TOption;
       if (optionCol.datasource) {
@@ -220,6 +235,54 @@ function renderTableValue(
       scroll={{ x: 'max-content' }}
     />
   );
+}
+
+/**
+ * 从 schema + values 中收集所有文件字段的 fileCode（去重），包含 table 列中的文件列
+ */
+function collectFileCodes(
+  schema: Array<TFormBlock | FormElement>,
+  values: Record<string, any>,
+): string[] {
+  const codes = new Set<string>();
+
+  const processElement = (el: FormElement) => {
+    if (el.type === 'file') {
+      const raw = values[el.name];
+      if (!raw) return;
+      const arr: string[] = Array.isArray(raw) ? raw : [raw];
+      for (const code of arr) {
+        if (code) codes.add(code);
+      }
+    } else if (el.type === 'table') {
+      // 扫描 table 行数据中文件列的 fileCode
+      const tableEl = el as TTable;
+      const rows: Record<string, any>[] = Array.isArray(values[el.name]) ? values[el.name] : [];
+      for (const col of tableEl.columns || []) {
+        if (col.type !== 'file') continue;
+        for (const row of rows) {
+          const raw = row[col.name];
+          if (!raw) continue;
+          const arr: string[] = Array.isArray(raw) ? raw : [raw];
+          for (const code of arr) {
+            if (code) codes.add(code);
+          }
+        }
+      }
+    }
+  };
+
+  for (const node of schema) {
+    if (node.type === 'formBlock') {
+      for (const child of (node as TFormBlock).children || []) {
+        processElement(child as FormElement);
+      }
+    } else {
+      processElement(node as FormElement);
+    }
+  }
+
+  return Array.from(codes);
 }
 
 /**
@@ -282,6 +345,8 @@ export function FormDescriptions({
 }: FormDescriptionsProps) {
   // 将异步 fetcher 解析为同步数组的缓存
   const [resolvedSources, setResolvedSources] = useState<Record<string, KV[]>>({});
+  // fileCode → 文件名 的解析缓存
+  const [resolvedFileMap, setResolvedFileMap] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!dataSources) {
@@ -325,6 +390,33 @@ export function FormDescriptions({
     });
   }, [dataSources, schema]);
 
+  // 调用 fileMap 异步方法，获取文件名映射
+  useEffect(() => {
+    if (!fileMap) {
+      setResolvedFileMap({});
+      return;
+    }
+
+    // 收集 schema 中所有文件字段的 fileCode
+    const fileCodes = collectFileCodes(schema, values);
+    if (fileCodes.length === 0) {
+      setResolvedFileMap({});
+      return;
+    }
+
+    fileMap(fileCodes.join(','))
+      .then((items) => {
+        const map: Record<string, string> = {};
+        for (const item of items) {
+          map[item.fileCode] = item.fileName;
+        }
+        setResolvedFileMap(map);
+      })
+      .catch(() => {
+        setResolvedFileMap({});
+      });
+  }, [fileMap, schema, values]);
+
   // 分离 formBlock 和普通字段
   const sections: Array<{
     block: TFormBlock;
@@ -349,7 +441,7 @@ export function FormDescriptions({
           blockItems.push({
             key: element.name,
             label: element.title,
-            children: renderFileValue(rawValue, fileMap, previewFile),
+            children: renderFileValue(rawValue, resolvedFileMap, previewFile),
             span: 3,
           });
           continue;
@@ -360,7 +452,7 @@ export function FormDescriptions({
           blockItems.push({
             key: element.name,
             label: element.title,
-            children: renderTableValue(element as TTable, rawValue, resolvedSources),
+            children: renderTableValue(element as TTable, rawValue, resolvedSources, resolvedFileMap, previewFile),
             span: 3,
           });
           continue;
@@ -390,7 +482,7 @@ export function FormDescriptions({
         topLevelItems.push({
           key: element.name,
           label: element.title,
-          children: renderFileValue(rawValue, fileMap, previewFile),
+          children: renderFileValue(rawValue, resolvedFileMap, previewFile),
           span: 3,
         });
         continue;
@@ -401,7 +493,7 @@ export function FormDescriptions({
         topLevelItems.push({
           key: element.name,
           label: element.title,
-          children: renderTableValue(element as TTable, rawValue, resolvedSources),
+          children: renderTableValue(element as TTable, rawValue, resolvedSources, resolvedFileMap, previewFile),
           span: 3,
         });
         continue;

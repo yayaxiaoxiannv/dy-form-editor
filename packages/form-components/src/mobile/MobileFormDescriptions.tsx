@@ -6,6 +6,8 @@
  *   - 同步数组：Record<string, KV[]>
  *   - 异步 fetcher：Record<string, (...args: string[]) => Promise<KV[]>>
  * 组件内部统一在 useEffect 中将 fetcher 转为同步缓存，再做 value→label 翻译。
+ *
+ * fileMap 为异步方法，传入 fileCode 数组，返回文件名数组
  */
 
 import React, { useState, useEffect } from 'react';
@@ -23,6 +25,12 @@ import type {
 /** 单个数据源可以是同步数组，也可以是异步 fetcher */
 type DataSourceValue = KV[] | ((...args: string[]) => Promise<KV[]>);
 
+/** fileMap 方法返回的文件项 */
+interface FileItem {
+  fileCode: string;
+  fileName: string;
+}
+
 interface MobileFormDescriptionsProps {
   /** 表单 DSL schema */
   schema: Array<TFormBlock | FormElement>;
@@ -35,12 +43,13 @@ interface MobileFormDescriptionsProps {
    */
   dataSources?: Record<string, DataSourceValue>;
   /**
-   * 文件详情映射（用于 fileCode → 文件名/URL 的回显）
+   * 文件详情异步获取方法
+   * 传入逗号拼接的 fileCode 字符串，返回文件信息数组（包含 fileCode 和 fileName）
    */
-  fileMap?: Record<string, { name: string; url?: string }>;
+  fileMap?: (fileCodes: string) => Promise<FileItem[]>;
   /**
    * 文件预览方法，由业务端传入
-   * 传入时点击文件名调用此方法，不传则降级为 url 链接或纯文本
+   * 传入时点击文件名调用此方法，不传则降级为纯文本
    */
   previewFile?: (fileCode: string) => void;
 }
@@ -143,7 +152,7 @@ function formatDate(value: any): string {
 /** 渲染文件类型值（fileCode → 文件名，点击调用 previewFile） */
 function renderFileValue(
   rawValue: string | string[] | undefined,
-  fileMap?: Record<string, { name: string; url?: string }>,
+  resolvedFileMap?: Record<string, string>,
   previewFile?: (fileCode: string) => void,
 ): React.ReactNode {
   if (!rawValue) return <span style={{ color: '#bfbfbf' }}>-</span>;
@@ -153,8 +162,7 @@ function renderFileValue(
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {codes.map((code) => {
-        const fileInfo = fileMap?.[code];
-        const name = fileInfo?.name || code;
+        const name = resolvedFileMap?.[code] || code;
 
         return (
           <span
@@ -183,6 +191,8 @@ function renderTableBlock(
   element: TTable,
   rawValue: Record<string, any>[] | undefined,
   resolvedSources?: Record<string, KV[]>,
+  resolvedFileMap?: Record<string, string>,
+  previewFile?: (fileCode: string) => void,
 ): React.ReactNode {
   if (!Array.isArray(rawValue) || rawValue.length === 0) {
     return <span style={{ color: '#bfbfbf', fontSize: 13 }}>-</span>;
@@ -196,6 +206,12 @@ function renderTableBlock(
     render: (_: any, record: Record<string, any>) => {
       const val = record[col.name];
       if (val === undefined || val === null || val === '') return '-';
+
+      // 文件列：渲染文件名 + 点击预览
+      if (col.type === 'file') {
+        return renderFileValue(val, resolvedFileMap, previewFile);
+      }
+
       const optionCol = col as TTableColumn & TOption;
       if (optionCol.datasource) {
         const item = optionCol.datasource.find((d) => d.value === val);
@@ -227,6 +243,51 @@ function renderTableBlock(
       scroll={{ x: 'max-content' }}
     />
   );
+}
+
+/** 从 schema + values 中收集所有文件字段的 fileCode（去重），包含 table 列中的文件列 */
+function collectFileCodes(
+  schema: Array<TFormBlock | FormElement>,
+  values: Record<string, any>,
+): string[] {
+  const codes = new Set<string>();
+
+  const processElement = (el: FormElement) => {
+    if (el.type === 'file') {
+      const raw = values[el.name];
+      if (!raw) return;
+      const arr: string[] = Array.isArray(raw) ? raw : [raw];
+      for (const code of arr) {
+        if (code) codes.add(code);
+      }
+    } else if (el.type === 'table') {
+      const tableEl = el as TTable;
+      const rows: Record<string, any>[] = Array.isArray(values[el.name]) ? values[el.name] : [];
+      for (const col of tableEl.columns || []) {
+        if (col.type !== 'file') continue;
+        for (const row of rows) {
+          const raw = row[col.name];
+          if (!raw) continue;
+          const arr: string[] = Array.isArray(raw) ? raw : [raw];
+          for (const code of arr) {
+            if (code) codes.add(code);
+          }
+        }
+      }
+    }
+  };
+
+  for (const node of schema) {
+    if (node.type === 'formBlock') {
+      for (const child of (node as TFormBlock).children || []) {
+        processElement(child as FormElement);
+      }
+    } else {
+      processElement(node as FormElement);
+    }
+  }
+
+  return Array.from(codes);
 }
 
 /** 解析 $datasource 字符串，返回方法名和参数数组 */
@@ -278,14 +339,14 @@ function FieldCell({
   element,
   value,
   resolvedSources,
-  fileMap,
+  resolvedFileMap,
   previewFile,
   fullWidth = false,
 }: {
   element: FormElement;
   value: any;
   resolvedSources?: Record<string, KV[]>;
-  fileMap?: Record<string, { name: string; url?: string }>;
+  resolvedFileMap?: Record<string, string>;
   previewFile?: (fileCode: string) => void;
   fullWidth?: boolean;
 }) {
@@ -293,7 +354,7 @@ function FieldCell({
 
   const displayValue =
     element.type === 'file'
-      ? renderFileValue(value, fileMap, previewFile)
+      ? renderFileValue(value, resolvedFileMap, previewFile)
       : resolveLabel(value, element, resolvedSources);
 
   return (
@@ -337,13 +398,13 @@ function FieldsGrid({
   fields,
   values,
   resolvedSources,
-  fileMap,
+  resolvedFileMap,
   previewFile,
 }: {
   fields: FormElement[];
   values: Record<string, any>;
   resolvedSources?: Record<string, KV[]>;
-  fileMap?: Record<string, { name: string; url?: string }>;
+  resolvedFileMap?: Record<string, string>;
   previewFile?: (fileCode: string) => void;
 }) {
   return (
@@ -368,7 +429,7 @@ function FieldsGrid({
                 <div style={{ fontSize: 12, color: '#8c8c8c', marginBottom: 8 }}>
                   {field.title}
                 </div>
-                {renderTableBlock(field as TTable, values[field.name], resolvedSources)}
+                {renderTableBlock(field as TTable, values[field.name], resolvedSources, resolvedFileMap, previewFile)}
               </div>
             );
           }
@@ -379,7 +440,7 @@ function FieldsGrid({
               element={field}
               value={values[field.name]}
               resolvedSources={resolvedSources}
-              fileMap={fileMap}
+              resolvedFileMap={resolvedFileMap}
               previewFile={previewFile}
               fullWidth={isFullWidth}
             />
@@ -435,6 +496,8 @@ export function MobileFormDescriptions({
 }: MobileFormDescriptionsProps) {
   // 将异步 fetcher 解析为同步数组的缓存
   const [resolvedSources, setResolvedSources] = useState<Record<string, KV[]>>({});
+  // fileCode → 文件名 的解析缓存
+  const [resolvedFileMap, setResolvedFileMap] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!dataSources) {
@@ -477,6 +540,32 @@ export function MobileFormDescriptions({
       setResolvedSources({ ...result });
     });
   }, [dataSources, schema]);
+
+  // 调用 fileMap 异步方法，获取文件名映射
+  useEffect(() => {
+    if (!fileMap) {
+      setResolvedFileMap({});
+      return;
+    }
+
+    const fileCodes = collectFileCodes(schema, values);
+    if (fileCodes.length === 0) {
+      setResolvedFileMap({});
+      return;
+    }
+
+    fileMap(fileCodes.join(','))
+      .then((items) => {
+        const map: Record<string, string> = {};
+        for (const item of items) {
+          map[item.fileCode] = item.fileName;
+        }
+        setResolvedFileMap(map);
+      })
+      .catch(() => {
+        setResolvedFileMap({});
+      });
+  }, [fileMap, schema, values]);
 
   // 收集顶层字段和 formBlock 分区
   const topLevelFields: FormElement[] = [];
@@ -527,7 +616,7 @@ export function MobileFormDescriptions({
             fields={topLevelFields}
             values={values}
             resolvedSources={resolvedSources}
-            fileMap={fileMap}
+            resolvedFileMap={resolvedFileMap}
             previewFile={previewFile}
           />
         </div>
@@ -545,7 +634,7 @@ export function MobileFormDescriptions({
             fields={children}
             values={values}
             resolvedSources={resolvedSources}
-            fileMap={fileMap}
+            resolvedFileMap={resolvedFileMap}
             previewFile={previewFile}
           />
         </div>

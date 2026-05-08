@@ -1,0 +1,36 @@
+/* BusinessRate 包装器样式 - 在 FormBlock 网格中 */
+.form-block-grid > .custom-rate-wrapper {
+  grid-column: span 24;
+  width: 100%;
+}
+
+.form-block-grid > .custom-rate-wrapper.grid-item-span-8 {
+  grid-column: span 8;
+}
+
+.form-block-grid > .custom-rate-wrapper.grid-item-span-12 {
+  grid-column: span 12;
+}
+
+.form-block-grid > .custom-rate-wrapper.grid-item-span-16 {
+  grid-column: span 16;
+}
+
+.form-block-grid > .custom-rate-wrapper.grid-item-span-24 {
+  grid-column: span 24;
+}
+
+@media (max-width: 768px) {
+  .form-block-grid > .custom-rate-wrapper.grid-item-span-8,
+  .form-block-grid > .custom-rate-wrapper.grid-item-span-12 {
+    grid-column: span 12 !important;
+  }
+
+  .form-block-grid > .custom-rate-wrapper.grid-item-span-24 {
+    grid-column: span 24 !important;
+  }
+}
+
+.custom-rate-wrapper {
+  padding: 4px 0;
+}

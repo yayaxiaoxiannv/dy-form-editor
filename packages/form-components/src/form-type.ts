@@ -183,7 +183,7 @@ export interface TableColumnConfig {
 
 // 2. 使用 DistributiveOmit 替代原生的 Omit
 export type TTableColumn = DistributiveOmit<
-    TInput | TSelect | TTextArea | TDate | TTransfer | TFileUpload,
+    TInput | TSelect | TTextArea | TDate | TTransfer | TFileUpload | TNumberInput,
     'span'
 > & TableColumnConfig;
 
